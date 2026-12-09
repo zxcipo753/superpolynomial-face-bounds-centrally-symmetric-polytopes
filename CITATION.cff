@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript by Peiwei Wu and Qian Peng. Qian Peng is the corresponding author."
+type: software
+title: "Superpolynomial face bounds for centrally symmetric polytopes"
+authors:
+  - given-names: Peiwei
+    family-names: Wu
+    orcid: https://orcid.org/0009-0008-3096-1669
+  - given-names: Qian
+    family-names: Peng
+    email: qianpeng@student.unimelb.edu.au
+    orcid: https://orcid.org/0009-0009-2486-2485
+contact:
+  - given-names: Qian
+    family-names: Peng
+    email: qianpeng@student.unimelb.edu.au
+    orcid: https://orcid.org/0009-0009-2486-2485
+version: "1.0.0"
+date-released: 2026-12-09
+repository-code: https://github.com/zxcipo753/superpolynomial-face-bounds-centrally-symmetric-polytopes
+license:
+  - CC-BY-4.0
+  - MIT
+preferred-citation:
+  type: unpublished
+  title: "Superpolynomial face bounds for centrally symmetric polytopes"
+  authors:
+    - given-names: Peiwei
+      family-names: Wu
+      orcid: https://orcid.org/0009-0008-3096-1669
+    - given-names: Qian
+      family-names: Peng
+      email: qianpeng@student.unimelb.edu.au
+      orcid: https://orcid.org/0009-0009-2486-2485
+  year: 2026
+  version: "1.0.0"
+  url: https://github.com/zxcipo753/superpolynomial-face-bounds-centrally-symmetric-polytopes/releases/tag/v1.0.0

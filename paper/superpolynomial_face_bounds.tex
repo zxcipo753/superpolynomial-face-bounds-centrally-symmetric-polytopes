@@ -1,0 +1,1877 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=28mm,top=25mm,bottom=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks,unicode]{hyperref}
+\hypersetup{pdftitle={Superpolynomial face bounds for centrally symmetric polytopes},
+ pdfauthor={Peiwei Wu and Qian Peng},pdfsubject={Faces, flags and volume products of convex polytopes}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}[section]
+\newtheorem{proposition}[lemma]{Proposition}
+\newtheorem{corollary}[lemma]{Corollary}
+\newcommand{\F}{\mathcal F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\D}{\mathbf d}
+\newcommand{\C}{\mathbf c}
+\newcommand{\ri}{\operatorname{relint}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\lin}{\operatorname{lin}}
+\newcommand{\Vol}{\operatorname{vol}}
+\newcommand{\bb}{\binom}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\secref}[1]{Section~\ref{#1}}
+\raggedbottom
+\title{Superpolynomial face bounds for\\ centrally symmetric polytopes}
+\author{\href{https://orcid.org/0009-0008-3096-1669}{Peiwei Wu}\qquad
+\href{https://orcid.org/0009-0009-2486-2485}{Qian Peng}\thanks{Corresponding author.
+\href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}.}}
+\date{December 9, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Let $s(P)$ count the nonempty faces of a centrally symmetric $d$-polytope,
+including $P$. We prove that $(s(P)+1)/2^{d+1}$ grows at least as
+$\exp((c-o(1))d/\log d)$, where $c=(\log 2)\log(\pi/2)$.
+The sharp flag lower bound gives $c=(\log 2)^2$.
+The proof splits full flags at ranks of small relative size and controls
+both resulting intervals by one face count. Independently, for $d+k$
+antipodal vertex or facet pairs we obtain face base greater than $2.04$
+when $8k\le d$, and limiting base three when $k=o(d)$.
+Two volume-product constructions obstruct a direct replacement of flags
+by faces. In dimension six we prove the $729$-face bound for at most
+sixteen vertices or facets and for a simplicial $4$-skeleton.
+Kalai's six-dimensional conjecture $s(P)\ge729$ and the unrestricted
+fixed-base bound $s(P)\ge(2+\varepsilon)^d$ remain open.
+\end{abstract}
+\noindent\textit{2020 Mathematics Subject Classification.} 52B05, 52B12, 52A40, 06A07.\\
+\textit{Keywords.} Centrally symmetric polytope, face lattice, flag number, Mahler volume.
+
+\section{Introduction}
+A cube has three possible states in each coordinate of a nonempty face.
+It consequently has $3^d$ faces, and so does every Hanner polytope.
+Indeed these polytopes are generated from the segment by Cartesian products
+and free sums in complementary subspaces \cite{hanner}. Nonempty faces
+multiply under products, and polarity exchanges products and free sums
+and preserves their total face counts. Kalai \cite{kalai} asked in 1989
+whether $s(P)\ge3^d$ holds for every centrally symmetric polytope.
+Sanyal, Werner and Ziegler \cite{swz} settled the four-dimensional case
+and refuted the stronger flag-vector domination conjecture. Kitamura's
+October 2026 proof in dimension five gives $s(P)\ge243$ and has a public
+Lean kernel verification \cite{kitface}. The smallest open dimension
+is six, where the question is whether $s(P)\ge729$. Even the unrestricted
+bound $s(P)\ge(2+\varepsilon)^d$ for some fixed $\varepsilon>0$, asked by
+Linial and discussed by Kalai \cite{linial}, remains open.
+
+A full flag chooses one proper face in each dimension from $0$ to $d-1$.
+Write $\F(P)$ for their number. Winter's pulling-triangulation
+inequality for a full-dimensional polytope reads \cite[Theorem~1]{winter}
+\begin{equation}\label{eq:winter}
+ |P|\,|(P-P)^\circ|\le \F(P)/(d!)^2 .
+\end{equation}
+Here bars denote Euclidean volume in the affine span, and polarity is
+about the origin. For $P=-P$, Kuperberg's lower bound
+$d!|P||P^\circ|\ge\pi^d$ \cite[Corollary~1.6]{kuperberg} therefore gives
+$\F(P)\ge(\pi/2)^d d!$. The sharp symmetric Mahler theorem of OpenAI
+\cite{mahler} gives $\F(P)\ge2^d d!$, as observed by Winter.
+Equality forces Mahler equality and hence a linear image of a Hanner
+polytope. Kitamura gives a second proof in November 2026 through symmetric Funk volume \cite{kitflag}. It proves the flag inequality without the sharp Mahler inequality as an input, reusing a holomorphic mass estimate from the Mahler formalization. We distinguish conclusions using
+the sharp inequality or its rigidity from those using only
+Kuperberg and Winter. The difficulty in passing from flags to faces is
+the multiplicity with which a face occurs in flags. Even among zonotopes
+there is no fixed $\alpha<1$ with $\F(P)\le\alpha^d d!s(P)$.
+
+\paragraph{Main results.}
+Theorem~\ref{thm:split} (\secref{sec:flags}) bounds flag multiplicity in
+terms of the excess of the entire face lattice above the Boolean lattice.
+It gives the superpolynomial improvement in the abstract and explicit
+ranges for face base $2.01$. Theorem~\ref{thm:pairs} (\secref{sec:pairs})
+instead uses the linear relations among vertices within one facet. It gives
+an exponential bound from the number of antipodal pairs, independently
+of either volume lower bound. Theorem~\ref{thm:density}
+(\secref{sec:density}) proves a stronger flag estimate for several classes
+and their iterated joins, products, free sums and polars. Two graded posets
+explain which local properties such estimates must use.
+In \secref{sec:volume} split-graph Hansen polytopes and diagonal cube
+projections disprove a direct volume-to-face comparison.
+Theorem~\ref{thm:six} (\secref{sec:six}) uses a projection with segment
+fibers to prove the dimension-six cases above. A geometric example
+and a formal cd-polynomial describe obstructions to extending that proof.
+
+\paragraph{Conventions.}
+Write $L=L(P)$ for the lattice including the empty face and $P$,
+with rank $n=d+1$ and $|L|=s(P)+1$. Its rank counts are $r_j(L)$.
+Subscripts on $f$ refer to dimensions. In particular,
+$f_{024}$ counts chains of a vertex, a polygon and a four-face.
+The Boolean lattice $B_n$ is the face lattice of a $(n-1)$-simplex.
+We use natural logarithms, except in $\log_2$, and put
+\[
+ E(L)=\log(|L|/2^n),\qquad W(L)=\F(L)/n!,\qquad
+ H(n,E)=E[1+\log(1+n/E)].
+\]
+We set $H(n,0)=0$. Both $E$ and $\log W$ vanish on $B_n$. An interval of rank zero has one
+element and one flag. Unless specified otherwise, arguments about $L$
+apply to polytopes without symmetry. All centrally symmetric polytopes
+are centered at the origin.
+
+\section{Superpolynomial improvement from flag counts}\label{sec:flags}
+
+\begin{theorem}[Rank splitting and face growth]\label{thm:split}
+Uniformly for face lattices of convex polytopes of rank $n$,
+\begin{equation}\label{eq:split}
+ \log W(L)\le (1+o(1))(\log_2 n)E(L).
+\end{equation}
+The coefficient of $\log_2 n$ is sharp. For any sequence of centrally
+symmetric $d$-polytopes with $d\to\infty$,
+\begin{equation}\label{eq:asymp}
+ \liminf_{d\to\infty}\frac{\log d}{d}\log\frac{s(P)+1}{2^{d+1}}
+ \ \ge\ (\log 2)\log\kappa .
+\end{equation}
+One may take $\kappa=\pi/2$ unconditionally, and $\kappa=2$ using the
+sharp flag theorem. In the two cases, respectively, $s(P)>(2.01)^d$
+for every $1\le d<2^{50}$ and every $1\le d<2^{80}$.
+\end{theorem}
+
+\subsection{Why an estimate linear in the face count loses the exponential gain}
+For $m\ge d\ge2$ put $a_i=(1,i,\ldots,i^{d-1})$, $1\le i\le m$, and
+$Z=\sum_i[-a_i,a_i]$. Every $d$ generators are independent by the
+Vandermonde determinant. A face is specified by the signs and zeros of
+a linear functional on the generators. The $k$ zero generators on a
+proper $k$-face can be chosen freely. In their orthogonal complement
+the possible remaining signs are the chambers of a central arrangement
+in general position. For $M$ hyperplanes in dimension $r$ their number
+is $2\sum_{i=0}^{r-1}\bb{M-1}{i}$, since inserting a hyperplane adds the
+chamber count of its restriction, starting with two rays in dimension one.
+By Pascal's identity this is also twice the sum of $\bb Mi$ over
+$i\le r-1$ of parity $r-1$. Summing over the zero sets gives
+\[
+ s(Z)=1+2\!\sum_{\substack{0\le j<d\\j\equiv d-1\ (2)}}2^j\bb mj,
+ \qquad \F(Z)=2^d(d-1)!\bb m{d-1}.
+\]
+Indeed $\bb mk\bb{m-k}{j-k}=\bb mj\bb jk$, and the $2\bb m{d-1}$
+facets are parallelotopes. Write $T=2^d\bb m{d-1}$. For fixed $d$,
+$\F/(d!s)\to1/d$ as $m\to\infty$. At $m=2d$ successive lower
+terms are at most one quarter of their predecessors, so $T<s<2T$ and
+\[
+ (2d)^{-1/d}<\bigl(\F/(d!s)\bigr)^{1/d}<d^{-1/d}.
+\]
+Both bounds tend to one, whereas $s(Z)^{1/d}\to8$. A small-face
+hypothesis can therefore change the question substantially.
+
+There is a useful fixed-dimensional distinction. In a four-polytope
+$A$, $f_{02}(A)=f_{13}(A)$ since either incidence completes to a flag in
+four ways. Each three-facet has at most three times as many polygons
+minus six edges, by planarity. Summing gives
+$f_{02}(A)\le6(f_2(A)-f_3(A))$. In dimension five let $y=f_{24}$,
+$p=f_2$, $b=f_4$. Each $0,2,4$ chain completes in four ways, and each
+polygon has at least three vertices. Summation over the four-facets gives
+\begin{equation}\label{eq:5flags}
+ 12y\le\F(P)=4f_{024}\le24y-48f_3 .
+\end{equation}
+In the dual, the polygon corresponding to a primal polygon $Q$ has
+$m_Q$ vertices, with $\sum_Qm_Q=y$. Polygon diagonals are nonedges and
+two different polygons cannot use the same diagonal, by intersection of faces.
+Consequently
+\[
+ y^2/p-3y\le\sum_Qm_Q(m_Q-3)\le b(b-1)-2f_3.
+\]
+Thus $\F=O(s^{3/2})$, and unbounded $\F/s$ is equivalent to unbounded
+$f_{24}/s$ in dimension five. In Eppstein's join of two $m$-gons
+\cite{eppstein}, the face lattices multiply and interleaving their flags gives
+$s=(2m+2)^2-1$, $\F=\bb63(2m)^2$, and $\F/s\to20$.
+In dimension six $\F=8f_{024}\le48(f_{24}-f_{34})=O(s^2)$ by the
+same four-face argument. A prism on a $d$-polytope multiplies $s$ by three
+and $\F$ by $2(d+1)$, so any unbounded ratio in dimension five would
+also give one in dimension six. These calculations leave the linear-growth question undecided in both fixed dimensions.
+
+\subsection{The two intervals at a face}
+When a flag passes through $x$, its lower and upper portions are flags
+of two smaller polytopes. To charge the two portions to the original
+face count, we need to realize two independent choices by one face.
+
+\begin{lemma}[Interval product]\label{lem:interval}
+For $x$ in a polytope face lattice $L$, the rank polynomial of $L$
+dominates coefficientwise the product of the relative rank polynomials
+of $[\hat0,x]$ and $[x,\hat1]$. In particular
+\[
+ |L|\ge |[\hat0,x]|\,|[x,\hat1]|,\qquad
+ E([\hat0,x])+E([x,\hat1])\le E(L),\qquad r_k(L)\ge\bb nk .
+\]
+\end{lemma}
+\begin{proof}
+Given $a\le x\le b$, construct $y$ with $y\wedge x=a$ and
+$y\vee x=b$. Start at $y=a$, $B=x$ and take successive covers
+$B\lessdot B'$ up to $b$. Choose an immediate coface $y'$ of $y$
+in $B'$ leaving $B$. In the face figure of $B'$ at $y$ this is a
+vertex outside the proper face cut out by $B$. If $y=B$ take $B'$.
+Then $y'\wedge B=y$. Since $y\vee x=B$ and $y'\not\le B$, we
+have $y'\vee x=B'$ and $y'\wedge x=a$. The output recovers $(a,b)$
+by its meet and join, and has rank $\rk a+\rk b-\rk x$.
+This proves the coefficientwise assertion. Take $x$ to be a coatom
+and induct using $(1+t)(1+t)^{n-1}$ for the last assertion.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,thick,every node/.style={font=\small}]
+\draw (0,0)--(-1.8,1.1)--(0,2.2)--(1.8,1.1)--cycle;
+\node[fill=white] at (0,0) {$a$};
+\node[fill=white] at (0,2.2) {$b$};
+\node[fill=white] at (-1.8,1.1) {$x$};
+\node[fill=white] at (1.8,1.1) {$y$};
+\node at (0,-.45) {$a=x\wedge y$, $b=x\vee y$};
+\draw (3.3,.45)--(4.9,1.45)--(6.5,.45);
+\node[fill=white] at (4.9,1.55) {$E(L)$};
+\node at (3.25,.15) {$E([\hat0,x])$};
+\node at (6.5,.15) {$E([x,\hat1])$};
+\node at (4.9,-.45) {$E([\hat0,x])+E([x,\hat1])\le E(L)$};
+\end{tikzpicture}
+\caption{The interval injection and its use at one rank split. The four
+segments on the left denote comparison, with arbitrary rank gaps.}
+\end{figure}
+
+\subsection{Splitting near the middle}
+Every flag meets rank $k$ once. After normalization,
+\begin{equation}\label{eq:rankrec}
+ W(L)=\bb nk^{-1}\sum_{\rk x=k}W([\hat0,x])W([x,\hat1]).
+\end{equation}
+In particular $W\ge1$ by induction. Give ranks the
+$\mathrm{Bin}(n,1/2)$ distribution. In a set $J$ of interior ranks
+of probability $p$, some $k$ satisfies
+\[
+ r_k/\bb nk\le 1+(e^E-1)/p\le e^{E/p}.
+\]
+Indeed all rank surpluses are nonnegative, their weighted average
+over all ranks is $e^E-1$, and $1+a(u-1)\le u^a$ for $a,u\ge1$.
+In \eqref{eq:rankrec} take the largest summand and pay $E/p$ in its
+logarithm. Lemma~\ref{lem:interval} bounds the sum of the two remaining
+excesses by $E$. Thus each depth of a recursion tree costs at most the
+original $E$ times the largest reciprocal band probability at that depth.
+
+For rank $r\ge2$, $[r/4,3r/4]$ has probability at least $1/2$ by
+Chebyshev for $r\ge8$ and direct counting below eight. Both child ranks
+are at most $3r/4$. Hence $\log W\le2\lceil\log_{4/3} n\rceil E$.
+For fixed $\delta,\eta\in(0,1/2)$ instead split in
+$[(1/2-\delta)r,(1/2+\delta)r]$ until the rank is below
+$r_0=r_0(\delta,\eta)$. By Chebyshev this band has mass at least $1-\eta$
+at every preceding node. There are at most
+$\lceil\log n/\log(1/(1/2+\delta))\rceil$ such depths.
+The sum of the excesses of all stopped intervals, also at different
+depths, is at most $E$, by successive application of the lemma.
+The remaining cost is at most $2\lceil\log_{4/3}r_0\rceil E$.
+First let $n\to\infty$ and then let $\eta,\delta\to0$.
+This proves \eqref{eq:split}, including $E=0$ by the finite bound.
+
+For $P=\Delta_a\times\Delta_a$, $n=2a+1$, $|L|=(2^{a+1}-1)^2+1$,
+and $W=(a+1)^2/(2a+1)$ by flag interleaving. Thus $E\to\log2$
+and $\log W\sim\log n$. Finally $\F\ge\kappa^d d!$ gives
+$\log W\ge d\log\kappa-\log(d+1)$, proving \eqref{eq:asymp}.
+In particular $s(P)+1\ge2^{d+1}\exp(\Omega(d/\log d))$.
+For arbitrary polytopes $E=o(d/\log d)$ implies $\log(\F/d!)=o(d)$.
+
+\subsection{Finite ranks and the face budget}
+For $r\le256$ define $B(0)=B(1)=0$ and
+\[
+ B(r)=\min_{1\le h\le\lfloor r/2\rfloor}\!
+ \left(\left\lceil\frac{100\,2^r}{\sum_{j=h}^{r-h}\bb rj}\right\rceil
+       +\max_{h\le j\le r-h}B(j)\right).
+\]
+The preceding one-step estimate proves $100\log W\le B(r)E$ by
+induction. The exact integer maximum through rank 256 is 1414.
+For larger ranks Chebyshev gives mass at least $15/16$ in $[3r/8,5r/8]$.
+The comparisons $2^{50}(5/8)^{62}\le256$ and
+$2^{80}(5/8)^{107}\le256$ bound the coefficients of $E$ by
+$14.14+62(16/15)<81$ and $14.14+107(16/15)<129$.
+
+The smallest lattice has size $2^{d+1}$. Every nonsimplex contains a
+rank-three interval with at least four atoms. Otherwise, by induction,
+all facets and vertex figures are simplices. In dimension at least three
+every pair of neighbors of a simple vertex then shares a triangle with it.
+They and the vertex form a clique already exhausting their degrees, and
+the graph is connected. A nontriangular polygon interval contributes at
+least $\log(5/4)$ to $E$ by the interval lemma, which applies also to
+disjoint consecutive intervals on a flag. Hence $s\ge10\cdot2^{d-2}-1$
+for a nonsimplex, attained by pyramids over a square. Exact comparisons
+show that $s\le(201/100)^d$ admits no polytope through dimension 138
+and only simplices from 139 through 183. In the latter range the maximum
+of $\F/d!$ is $d+1$.
+
+Under that face budget, $E\le d\log(201/200)$ and
+$(d+1)^{1/d}\le140^{1/139}$ for $d\ge139$. The final comparisons are
+\[
+ 140(201/200)^{81\cdot139}<(157/100)^{139},\qquad
+ 140(201/200)^{129\cdot139}<2^{139}.
+\]
+Since $157/100<\pi/2$, these estimates prove the finite ranges in
+Theorem~\ref{thm:split}. All rounded constants in this argument are
+terminating decimals representing rationals.
+
+For comparison, on $\prod_{i=1}^r\Delta_{m_i}$ the two quantities $s$
+and $\F/d!$ are $\prod_i(2^{m_i+1}-1)$ and $\prod_i(m_i+1)$.
+The smallest equal block meeting the budget has dimension 139.
+Each block costs at least $\log(3/2)$ in $\log(s/2^d)$, so $r/d\le
+\theta=\log(201/200)/\log(3/2)$. Concavity gives flag base at most
+$(1+1/\theta)^\theta<1.056$. The full asymptotic trade-off in this
+family is the closed convex hull of the log-rate pairs for single
+blocks. Each block type is weighted by its fraction of total dimension, and integral multiplicities
+approximate every finite mixture.
+
+For a simplicial polytope its ordinary symmetric nonnegative $h$-row
+satisfies $\F/d!=\sum h_i$ and $s=\sum 2^ih_i$. Pairing opposite
+terms gives $\F/d!\le2^{-d/2}s$, also for simple polytopes by polarity.
+Under the budget this gives flag base at most $2.01/\sqrt2$.
+If there are $N$ vertices or facets, pulling gives
+\begin{equation}\label{eq:pull}
+ \F(P)/d!\le \bb Nd .
+\end{equation}
+Pull the boundary on its original vertices. Every original flag lifts
+by extending a simplex through the triangulations of successive faces.
+The minimal original faces carrying its simplices recover the flag.
+Each maximal boundary simplex has $d!$ flags and uses $d$ vertices.
+Dualize for the facet version. Thus $N\le1.1d$ gives flag base at most
+$1.1^{1.1}/0.1^{0.1}<1.4$. For the Birkhoff polytope of order $m$,
+$d=(m-1)^2$ and there are at most $m^2=d+O(\sqrt d)$ facets
+\cite{paffenholz}. A face is determined by its tight facets, hence
+$s\le2^{m^2}$, while \eqref{eq:pull} gives $\log(\F/d!)=o(d)$.
+The respective bases tend to two and one.
+
+\section{Few antipodal pairs}\label{sec:pairs}
+
+\begin{theorem}[Endpoint bound]\label{thm:pairs}
+Suppose a centrally symmetric $d$-polytope has $d+k$ antipodal vertex
+pairs or $d+k$ antipodal facet pairs. For every $0<z<1/2$,
+\begin{equation}\label{eq:pairs}
+ s(P)\ge(3-2z)^d[z(1-2z)]^k .
+\end{equation}
+It follows that $s(P)>(2.04)^d$ if $8k\le d$, and that
+$s(P)^{1/d}\to3$ along every sequence with $d\to\infty$ and $k=o(d)$.
+If $64k\le d$, then $(d!|P||P^\circ|/s(P))^{1/d}<1.57$.
+\end{theorem}
+
+Simply inserting one pair can reduce the total face count. Remove
+$0,\mathbf1$ from the vertices of $[0,1]^d$, $d\ge4$. The hull of the
+remaining vertices is the intersection with $1\le\sum x_i\le d-1$, since
+a vertex on either new plane has at most one free coordinate, which
+integrality then fixes at an endpoint. At each removed corner its $d$
+edges disappear, whereas every old face of dimension at least two meets
+the open slab in its relative interior. Each new simplex facet supplies
+$2^d-1-d$ new faces on at least two of the neighbors. Thus the count is
+$3^d+2(2^d-2d-2)$, already 93 in dimension four. Likewise a perturbation
+into simplicial position can increase the count because several simplices can
+coalesce when the perturbation is reversed. We control how many labels
+must be deleted to obtain an old face.
+
+\begin{proof}[Proof of Theorem~\ref{thm:pairs}]
+By polarity take $P=\conv\{\pm v_i:1\le i\le m\}$, $m=d+k$,
+using its distinct vertex pairs. Replace these pairs by
+$\pm v_i/h_i$ for generic positive $h_i$ close to one. Strict exposure
+keeps every label extreme. For any dependent set of signed vectors
+from distinct pairs, choose a nonzero dependence $\sum a_i(\pm v_i)=0$.
+A common supporting form taking value one after rescaling would imply
+$\sum a_i h_i=0$. Avoid these finitely many hyperplanes. Every new
+proper face is now a simplex on linearly independent old vectors.
+For a sufficiently small perturbation all labels of each new simplex
+belong to an old facet. If this failed for arbitrarily small changes, a sequence of supporting forms for
+a fixed offending set has a convergent subsequence, since the perturbed
+polytopes contain a common ball about zero. The limit takes value one
+on that set and supports $P$.
+
+Fix such a simplex with label set $S$ and an old facet containing it.
+Let $A$ be the matrix of all $v$ signed columns of that facet. Its
+rank is $d$ since the facet spans an affine hyperplane away from zero,
+and $p=v-d\le k$. Write $g_i\in\R^p$ for the rows of a matrix whose
+columns form a basis of $\ker A$. The $g_i$ outside $S$ span $\R^p$, since a vector in their common annihilator would give a dependence supported
+on $S$. Also $\sum_i g_i=0$ because the all-ones vector is in the row
+space of $A$. Hence their full positive cone is $\R^p$. Represent
+$-\sum_{i\notin S}g_i$ as a conic combination of at most $p$ rows, by
+conic Carathéodory. Let $D$ collect the positively used indices in $S$.
+The resulting zero relation has strictly positive coefficients outside
+$G=S\setminus D$ and zeros on $G$ (start with coefficient one outside
+$S$). Its coefficient vector lies in the row space of $A$. It is
+therefore the values of a form nonnegative on the facet and vanishing
+precisely on $G$ among its vertices. This exposes the face on $G$, with
+the empty face allowed. Independence makes that face a simplex. The
+argument also covers $p=0$ and $S$ equal to the entire simplex facet.
+
+For each boundary simplex of the perturbed polytope, including the empty
+one, choose a decomposition $S=G\sqcup D$ as above. The pair recovers
+$S$. The deletion set uses at most $k$ signed labels from the
+$m-|G|$ unused pairs. For $u>0$ this gives
+\begin{equation}\label{eq:deletions}
+ \sum_S u^{|S|}\le z^{-k}\sum_G u^{|G|}(1+2uz)^{m-|G|}.
+\end{equation}
+Indeed $z^{j-k}\ge1$ for $j\le k$ and the binomial expansion includes
+every such choice. There are at most $s(P)$ possibilities for $G$.
+Stanley's lower bound for the simplicial centrally symmetric $h$-row
+\cite{stanleycs} gives, on the other hand,
+\[
+ \sum_S u^{|S|}=\sum_{i=0}^d h_i u^i(1+u)^{d-i}\ge (1+2u)^d .
+\]
+Choose $u=1/(1-2z)=1+2uz$. All terms on the right of
+\eqref{eq:deletions} then have weight $u^m$, giving \eqref{eq:pairs}.
+At $z=1/8$ this is $(11/4)^d(3/32)^k$, and
+$3\cdot275^8>32\cdot204^8$ proves the claimed strict bound.
+For $k=o(d)$ take lower limits at fixed $z$ and send $z\downarrow0$.
+Choosing one of three states for each vertex pair encodes every proper
+face including the empty face, so $s(P)\le3^{d+k}$. This gives the
+matching upper limit.
+
+For the last assertion let $K_I=\conv\{\pm v_i:i\in I\}$ for bases $I$
+of representatives. To see that they cover $P$, first write a point of a facet as
+a convex combination of at most $d$ affinely independent vertices,
+extend them to a linear basis of representatives and take radial segments
+to the origin. Since $P^\circ\subset K_I^\circ$ and $K_I$ is a linear
+cross-polytope,
+\[
+ d!|P||P^\circ|\le4^d\bb{d+k}k .
+\]
+At $64k\le d$ the binomial theorem gives
+\[
+ \bb{d+k}k\le 64^k(65/64)^{d+k}\le (65^{65}/64^{64})^{d/64}.
+\] At $z=1/32$ the face
+bound is $(47/16)^d(15/512)^k$. Dividing and taking powers gives
+\[
+ \left(\frac{d!|P||P^\circ|}{s(P)}\right)^{64/d}
+ \le(64/47)^{64}\frac{65^{65}}{64^{64}}\frac{512}{15}
+ <(157/100)^{64}.
+\]
+The final inequality is integer cross-multiplication, and
+$157/100<223/142<\pi/2$.
+\end{proof}
+
+\paragraph{Ordinary radial perturbations.}
+If an arbitrary $d$-polytope has $N$ vertices and each facet has at most
+$d+t$, the same argument with individual heights and unsigned deletions
+gives a simplicial $P'$ with
+\[
+ s(P')\le B\,s(P),\qquad B=\sum_{j=0}^{\min(t,N)}\bb Nj .
+\]
+Its boundary fan from an interior origin intersects the old boundary
+in a triangulation because on each new simplex cone the old facet cuts
+out precisely the simplex on the old labels. The intersections agree
+on shared cones. Lifting flags as in \eqref{eq:pull} gives $W(P)\le W(P')$.
+Thus the simplicial result below gives $\log W(P)\le C H(n,E(P)+\log B)$.
+In particular $E=o(d)$ and $\log B=o(d)$ suffice for $\log W=o(d)$,
+also after polarity.
+
+\section{Density-sensitive estimates and their hypotheses}\label{sec:density}
+
+\begin{theorem}[Structured face lattices]\label{thm:density}
+There is an absolute constant $C$ such that $\log W\le C H(n,E)$ for
+simple or simplicial polytopes and full two-way transportation polytopes
+with positive margins. For order polytopes the estimate holds if the
+facet surplus over dimension is $O(E)$, or if width is at least a fixed
+positive fraction of dimension, with constants depending on these hypotheses.
+For zonotopes, hypersimplices, and affine images
+of Cartesian products of polygons one has $\log W=O(E)$, including their polars.
+Arbitrary iterated joins, products, free sums and polars of any classes
+with a common such constant again satisfy the density-sensitive
+inequality, with a constant independent of the construction tree.
+\end{theorem}
+
+\subsection{Four classes}
+\paragraph{Simplicial polytopes.}
+Let $N=f_{d-1}$ and choose the largest $\ell$ with $\bb\ell d\le N$.
+Then $\ell\ge d+1$ and $W=N/(d+1)$.
+The Kruskal--Katona shadow theorem \cite{katona} applied to the
+$d$-sets of facet vertices gives $|L|\ge\sum_{j=0}^d\bb\ell j$.
+If $\ell\ge2d+1$ the sum is at least $2^{2d}$. Thus for $d\ge2$,
+$E\ge(d-1)\log2$ and $\log W\le E+n\log2\le4E$.
+If $\ell\le2d$, the sum is at least $2^{\ell-1}$.
+Put $j=\ell+1-d\le E/\log2+3$. Every nonsimplex has
+$E\ge c_0=\log(5/4)$ by \secref{sec:flags}, so $j\le A E$ for
+$A=1/\log2+3/c_0$. Now $N<\bb{d+j}{j}\le[e(1+d/j)]^j$ and
+$H(d,j)\le A H(n,E)$. Simplices give equality at zero.
+Polarity proves the assertion for simple polytopes.
+
+\paragraph{Zonotopes.}
+The normal fan is the arrangement perpendicular to the generators.
+Start with $d$ independent generators. Each new hyperplane refines
+the fan and every old cone retains a cone of the same dimension in
+its relative interior. Thus $s\ge3^d$.
+A maximal chain of flats of the linear matroid of generator directions
+gives $2^d$ flags of cones. Along the reversed chain of orthogonal subspaces
+each chamber of a restriction has two extensions across it in the next
+restriction, where it has codimension one. Spans recover the flat chain.
+Order the directions, discarding zeros and parallel copies. Label
+$X_{i-1}\lessdot X_i$ by its least new element. The labels form an
+ordered basis recovering the chain by successive spans. This basis
+contains no broken circuit. Otherwise let $e$ be the least element
+of the circuit and take the last label $a_j$ in its complement.
+Then $e\in X_j$, and $e\in X_{j-1}$ would force $a_j\in X_{j-1}$.
+This contradicts the minimality of $a_j$. At most $d!$ chains give
+one unordered basis. Whitney's broken-circuit theorem and Zaslavsky's
+region formula identify the number of chambers with the total number
+of no-broken-circuit sets \cite{arrangements}. It follows that
+\[
+ \F(Z)\le2^d d! f_0(Z),\qquad \log W\le E+(2d+1)\log2 .
+\]
+For $d\ge4$, $E\ge(d/2)\log(3/2)$, and bounded dimensions follow from
+the finite rank estimate.
+
+\paragraph{Hypersimplices.}
+In $\Delta(m,k)=[0,1]^m\cap\{\sum x_i=k\}$, $1\le k<m$, the rank
+is $m$. The endpoint cases are simplices. In the other cases fixing one
+coordinate to zero or one gives exactly the $2m$ facets. Hence
+$\F(m,k)=m[\F(m-1,k-1)+\F(m-1,k)]$, and
+$W=\bb{m-2}{k-1}$. Take $2\le k\le m/2$ by symmetry. Fix $k-1$
+ones and allow any subset of size at least two of the remaining
+$u=m-k+1$ coordinates to carry mass one. These give distinct faces and
+$2^u-1-u\ge2^{u-1}$. Consequently
+$|L|\ge\bb m{k-1}2^{m-k}$ and $\log W\le E+k\log2$.
+Also $\bb m{k-1}\ge4^k/[2(2k+1)]$, by the central coefficient of
+$(1+1)^{2k}$. For $k\ge16$, $2^{k/2}\ge2(2k+1)$ by successive ratios,
+so $E\ge(k/2)\log2$. For smaller $k$ use $E\ge c_0$.
+
+\paragraph{Minkowski sums of planar summands.}
+For polytopes $A,B$ let $\pi$ be quotient by the direction space of $A$.
+We claim
+\begin{equation}\label{eq:mink}
+ s(A+B)\ge s(A)s(\pi B).
+\end{equation}
+Fix a face $F$ of $A$ and extend an exposing form $u$ to the ambient
+space. For a face $J$ of $\pi B$ take $z\in\ri J$. The maximum of $u$
+on the fibers of $B$ over $J$ is a concave piecewise affine function.
+At $z$ it has an affine majorant agreeing there, by supporting its
+hypograph. Subtract the linear part of the majorant pulled back by $\pi$,
+extending it linearly off $\operatorname{aff}J$. Then add a large
+multiple of a pulled-back form exposing $J$. The resulting form exposes
+a face $G$ of $B$ with $z\in\pi G\subseteq J$, and still exposes $F$
+on $A$. The pair $(F,G)$ is determined by $F+G$, since each summand maximizes
+every form exposing that sum, giving inclusion in both directions
+between any two decompositions. The smallest face containing $\pi G$
+recovers $J$. This proves \eqref{eq:mink}, including whole faces.
+
+An affine image of a product of polygons is, up to translation, a sum
+of polygons, segments and points. Each new dimension gain of one
+contributes a factor at least three in \eqref{eq:mink}, and a gain
+of two contributes at least seven. Hence $s(P)\ge7^{d/2}$, sharply
+for products of triangles in even dimensions. The difference body
+$Z=P-P$ is a zonotope, since every centrally symmetric polygon is a
+sum of segments. Its normal fan refines that of $P$, so every cone flag
+lifts through the refinement by successive extension. Each face of $Z$
+gives a pair of faces of $P$ and $-P$, so $s(Z)\le s(P)^2$. The
+zonotope estimate yields $\log W(P)\le d\log2+2\log s(P)$.
+Since $E\ge d\log(\sqrt7/2)-\log2$, the required linear bound follows
+in growing dimension, and the finite rank bound covers the rest.
+
+For the projected \emph{deformed} products of Sanyal and Ziegler
+\cite{sanyalziegler} retaining the $(\lfloor d/2\rfloor-1)$-skeleton
+of $r$ even polygons, the face polynomial dominates
+$(4+4x+x^2)^r=(2+x)^{2r}$ coefficientwise before projection.
+Here $2r\ge d$. For $d\ge6$ the retained skeleton contains a mode
+$\lfloor(d+1)/3\rfloor$ of $(2+x)^d$, and therefore at least
+$3^d/(d+1)$ faces. This argument uses precisely the retained skeleton.
+
+\subsection{Transportation and order polytopes}
+There is a useful way to bound the cost of the radial subdivision in
+\secref{sec:pairs}. Count the facets of the new simplicial polytope
+using large simplices already present in the original boundary.
+
+\begin{lemma}\label{lem:localthin}
+Fix $A,K>0$. Suppose a $d$-polytope has $N\le A(d+1)$ vertices and
+every facet has at most $d+t$ vertices, where $t\le K E$.
+Then $\log W\le C_{A,K} H(n,E)$. The dual criterion holds as well.
+\end{lemma}
+\begin{proof}
+The simplex is immediate. Otherwise $E\ge c_0$. Use the simplicial
+radial refinement $P'$ from \secref{sec:pairs}. Its boundary refines
+the original along rays and $W(P)\le W(P')=f_{d-1}(P')/(d+1)$.
+If $t\ge d/4$ or $E\ge d(\log2)/4$, the trivial
+$f_{d-1}(P')\le2^N$ suffices since $d=O_K(E)$. Otherwise let
+$l=d-t>3d/4$, taking $t$ integral by rounding down.
+From every $d$-set of a new facet one can keep $l$ labels that span
+an old simplex face, by the deletion argument. Let $M$ count distinct
+such $l$-sets, fixing one choice per new facet. Each has at most
+$\bb{N-l}{t}$ extensions, so
+\[
+ f_{d-1}(P')\le M\bb{N-l}{t}.
+\]
+For $t>0$ the second factor has logarithm at most
+$t[1+\log(1+N/t)] = O_{A,K}(H(n,E))$, and it is one at $t=0$.
+
+Take the largest $b$ for which $\bb b l\le M$. Every subset of every
+chosen $l$-set is an old simplex face. The shadow theorem therefore
+gives $|L(P)|\ge\sum_{j=0}^l\bb bj$. If $b\ge2l+1$, this implies
+$E\ge(2l-d-1)\log2\ge(d/2-1)\log2$. For $d\ge4$ this contradicts
+the current range, and bounded ranks already satisfy the assertion.
+Otherwise the sum is at least $2^{b-1}$. Hence
+$b+1-l\le t+3+E/\log2=O_K(E)$. Now
+$M<\bb{b+1}{b+1-l}$ has logarithm at most $H(l,b+1-l)$ by the
+binomial bound. Monotonicity and $H(n,cE)\le cH(n,E)$ for $c\ge1$
+complete the proof.
+\end{proof}
+
+Let $P$ be the full $p$-by-$q$ transportation polytope with strictly
+positive row and column margins of the same total. We may take
+$p,q\ge2$. Its dimension $d=(p-1)(q-1)$ follows from the single
+linear redundancy and the strictly positive product table. Its polar
+after centering at an interior point has $N\le pq\le4d$ vertices.
+At a vertex of $P$ the positive support in the bipartite row--column
+graph is a spanning forest. A cycle would allow an alternating
+perturbation of both signs, and positive margins leave no isolated
+nodes. If there are $c$ components, there are $p+q-c$ positive entries
+and at most $d+c-1$ incident facets. Each component has equal row and
+column totals. Group the components in disjoint pairs, leaving one
+single component when $c$ is odd. Setting all entries between the
+resulting blocks to zero exposes a face, a Cartesian product of the
+transportation polytopes on the blocks. Every paired block has at least
+two rows and two columns and admits a strictly positive table, hence
+has positive dimension. A product of $h=\lfloor c/2\rfloor\ge1$
+positive-dimensional factors has excess at least $(h-1)c_0$, by the
+product identity in the next subsection. An additional factor cannot
+decrease this excess. Lemma~\ref{lem:interval} now gives
+$E(P)\ge(\lfloor c/2\rfloor-1)c_0$. For a nonsimplex $E\ge c_0$,
+so $c-1\le 2E/c_0+2\le4E/c_0$ at every vertex, also when $c=1$.
+Lemma~\ref{lem:localthin} on the polar proves the full transportation
+assertion of Theorem~\ref{thm:density}.
+
+There is a separate endpoint estimate. If $N$ is the smaller of the
+vertex and facet counts and $j=N-d$, then \eqref{eq:pull} gives
+$\log W\le H(d,j)$. Thus $j=O(E)$ suffices for the density-sensitive
+bound and $j=o(d)$ suffices for $\log W=o(d)$. For transportation
+polytopes $j\le p+q-1=o(d)$ if both side lengths tend to infinity.
+For an order polytope $O$ on $d$ elements, use the cover inequalities
+and the bounds at minimal and maximal elements \cite{order}. If their
+number is $d+o(d)$ one likewise obtains $\log W=o(d)$.
+If the number is $d+O(E)$ one obtains the density-sensitive estimate
+itself. Disjoint unions of chains give products of simplices and are
+covered by construction closure below.
+
+There is a second general estimate for orders. If the poset has width
+$w$, the order polytope contains a $w$-cube face. Take an antichain of
+size $w$, fix every element strictly below it at zero and every other
+element outside it at one. These are compatible supporting equalities
+and the antichain coordinates are freely variable. Thus
+$E\ge\log((3^w+1)/2^{w+1})$ by Lemma~\ref{lem:interval}.
+On the other hand
+\begin{equation}\label{eq:orderroots}
+ W(O)\le\bb{2n}{n},\qquad n=d+1 .
+\end{equation}
+To see this, adjoin bottom and top elements to the order and quotient
+potentials on these $n+1$ elements by constant functions. The cone of
+increasing potentials has the order polytope as section at
+$x_{\rm top}-x_{\rm bottom}=1$. Its dual cone is positively generated
+by $e_j-e_i$ on cover relations $i\lessdot j$. Taking a section of
+this pointed cone through all rays and triangulating the section on its
+vertices subdivides the cone into simplicial cones on bases of roots.
+A full flag lifts to a flag of one such cone, contributing at most $n!$
+per cone. The simplices on zero and the unscaled roots of each basis
+have disjoint interiors. Each has normalized volume one in the
+sum-zero lattice, since a basis of $n$ graph edges on $n+1$ nodes is
+a spanning tree and deletion of leaves gives determinant of absolute
+value one. They lie in the difference body of the standard $n$-simplex
+in its affine lattice, whose normalized volume is $\bb{2n}n$ by the
+orthant calculation in \secref{sec:volume}. This proves
+\eqref{eq:orderroots}. In particular any family with $w\ge\delta d$,
+$\delta>0$, has $\log W=O_\delta(E)$, including each class of bounded
+height by partition into levels. These arguments leave the
+density-sensitive estimate for unrestricted order polytopes unresolved.
+
+\begin{table}[ht]
+\centering\small
+\caption{Face counts and flag counts of selected ordinary polytopes.
+The two-row table has column sums $(2,2,3,3,4)$ and first row sum six.}
+\begin{tabular}{lrrr}
+\toprule Polytope & $d$ & $s$ & $\F$\\\midrule
+Birkhoff $B_3$ &4&49&216\\
+Birkhoff $B_4$ &9&7443&37656576\\
+Two-row transportation polytope &4&115&564\\
+Order polytope of a five-element fence &5&139&1984\\
+Ordinal sum of two three-element antichains &6&463&24192\\
+$\Delta(6,2)$&5&213&2880\\
+$\Delta(6,3)$&5&303&4320\\
+$\Delta(8,3)$&7&2607&604800\\
+Three-dimensional image of a pentagon times a triangle&3&37&68\\
+Cube stacked over a facet and truncated at a corner&3&41&76\\
+\bottomrule
+\end{tabular}
+\end{table}
+Intersecting facet vertex sets and summing paths along covers gives
+the table. Across all 151 labeled full-dimensional subsets of the
+three-cube, the distinct pairs $(s,\F)$ are $(15,24)$, $(19,32)$, $(21,36)$, $(25,44)$ and $(27,48)$.
+
+\subsection{Closure under repeated constructions}
+At a join the face lattice is the direct product, so $E$ adds and $W$
+multiplies. Polarity preserves both quantities. At a Cartesian product
+of positive-dimensional factors of dimensions $a,b$ and face counts
+$s_1,s_2$, interleave the flags above the chosen pair of vertices. This gives
+\begin{align*}
+ E_\times-E_1-E_2
+   &=\log\frac{2(s_1s_2+1)}{(s_1+1)(s_2+1)}\ge c_0,\\
+ \log W_\times-\log W_1-\log W_2
+   &=\log\frac{(a+1)(b+1)}{a+b+1}\le\log(1+\min(a,b)).
+\end{align*}
+The first fraction increases in each $s_i\ge3$.
+Suppress point factors at products and free sums. Let $M$ count the product and free-sum
+nodes. Their excess payments give $Mc_0\le E$, $M\le d$ by dimension additivity or
+superadditivity (at joins). To see the latter in detail, a
+positive-dimensional subtree of dimension $a$ has at most $a-1$
+counted nodes, by induction at its root.
+
+Among the counted nodes at most $d/t$ have $\min(a,b)\ge t$.
+Indeed keep only subtrees of dimension at least $t$. Their terminal
+nodes have disjoint descendants and their dimensions sum to at most
+$d$. Each counted node in question branches in this pruned tree.
+Consequently the sum of all extra logarithmic costs is bounded by
+\begin{align*}
+ \int_0^\infty\frac{\min(M,d/t)}{1+t}\,\dd t
+ &=M\log(1+d/M)+d\log(1+M/d)\\
+ &\le H(d,M)\le c_0^{-1} H(n,E),
+\end{align*}
+with zero cost if $M=0$. Leaf ranks $n_i$ sum to $n+M\le2n$, by
+the rank identities, and their excesses sum to at most $E$. Jensen's
+inequality for $\log(1+x)$ gives
+$\sum_i H(n_i,E_i)\le H(\sum n_i,\sum E_i)$, by continuity at zero.
+Since $H(2n,E)\le(1+\log2)H(n,E)$, these inequalities prove
+Theorem~\ref{thm:density} with constant
+$c_0^{-1}+(1+\log2)C_{\rm leaf}$.
+
+For example, let $Q=\Delta_a\times\Delta_a$, $s_a=(2^{a+1}-1)^2$.
+The Cartesian product of $r$ copies each of $Q,Q^\circ$ has
+$n=4ar+1$, $E=\log((s_a^{2r}+1)/2^{4ar+1})$ and
+$W=(a+1)^{4r}/(4ar+1)$. The join has rank $2r(2a+1)$,
+$E=2rE(Q)$ and $W=W(Q)^{2r}$. In particular joins of $r$ copies of
+$Q$ give $\log W/H(n,E)\to1/\log2$ as $a\to\infty$, even if
+$r=r(a)\to\infty$. Equal child excesses can occur at a middle
+element $(F,F)$ of $L(Q)\times L(Q)^{\rm op}$. If $F$ is a product
+of growing simplex faces its lower excess tends to $\log2$ and its
+upper interval is Boolean since $Q$ is simple. Thus its two children
+together can spend asymptotically the whole available excess.
+
+There is also a local sufficient condition. Suppose the two intervals
+at every element of every interior rank in $[n/4,3n/4]$ satisfy the
+density-sensitive bound with constant $A$. Choose a rank costing at
+most $2E$ as in \eqref{eq:rankrec}. By Jensen and
+Lemma~\ref{lem:interval}, $H(k,E_1)+H(n-k,E_2)\le H(n,E)$ at that
+rank. Hence $\log W\le(A+2)H(n,E)$. Repetition without further
+control can accumulate a cost at each depth.
+
+\subsection{An oriented Segre square}
+Two independent permutations give many flags with few middle ranks.
+To retain the diamond property we attach to their successive restrictions
+the product of their orientations. For a finite graded poset use
+$E,W$ with the same cardinality, rank and saturated-chain definitions.
+
+\begin{proposition}\label{prop:segre}
+There are bounded graded posets $L_q$ of rank $n_q$ whose every
+interval has the coefficientwise product inequality of
+Lemma~\ref{lem:interval}, the Boolean rank lower bounds and rank-two
+diamonds. Yet $E/n_q\to0$ and $\log W/n_q\to1$. For every choice
+of cut ranks of maximum gap $O(n_q/E)$ the logarithm of the normalized
+partial-chain count divided by $n_q$ also tends to one.
+\end{proposition}
+\begin{proof}
+The Segre square $S_q$ of $B_q$ consists of pairs $(A,B)$ of subsets of
+equal size under inclusion \cite{lisegre}. An interval of rank $r$ is
+$S_r$, with rank sizes $\bb rj^2$, total $b_r=\bb{2r}r$ and
+$(r!)^2$ flags. Here $b_{a+b}\ge b_a b_b$ by independent choices.
+A Boolean direct factor preserves $E,W$ by flag interleaving.
+
+Give each pair a sign. Appending $(i,j)$ changes it by the factor
+\[
+ (-1)^{|\{a\in A:a>i\}|+|\{b\in B:b>j\}|}.
+\]
+Let $D_q$ be the interval between the positive bottom and positive
+top. Between fixed endpoint sets the sign change is a fixed factor
+times the two permutation parities. For a gap $r\ge2$ precisely
+$(r!)^2/2$ paths reach either final sign. In particular a rank-two
+interval has two distinct middle elements. For $r\ge3$ the first and
+last interior rank have $r^2$ elements each (the neighboring endpoint
+fixes the sign). For $2\le j\le r-2$ both signs occur for every pair
+of $j$-sets. Thus its rank row $R_r(j)$ dominates the Boolean one and
+its size is $N_r=2b_r-2r^2-2$ for $r\ge3$, $N_r=2^r$ below three.
+
+We verify the stronger coefficientwise inequality. Write $r=a+b$,
+$a,b>0$. Endpoints agree. At $j=1,r-1$ use $a^2+b^2\le r^2$
+for $r\ge3$, and use the diamond at $r=2$. At an interior
+$2\le j\le r-2$ put $x_i=\bb ai\bb b{j-i}$ on its feasible range.
+Then $R_r(j)=2(\sum x_i)^2$, whereas the product-row terms are at most
+$2x_i^2$ except where $i,a-i,j-i,b-j+i$ are all at least two.
+There they are $4x_i^2$. For each such index we must allocate $x_i^2$
+from the ordered cross terms of $(\sum x_i)^2$. The two neighboring
+ratios satisfy
+\[
+ x_{i-1}x_{i+1}/x_i^2=\prod_{c\in(i,a-i,j-i,b-j+i)} c/(c+1),
+\]
+where the four factors are taken with multiplicity.
+If each cell is at least three, the two outgoing terms suffice since
+$x_{i-1}+x_{i+1}\ge(9/8)x_i$. If a cell is two, one neighbor is outside
+the exceptional set. Also allocate its reverse term to $i$. By
+arithmetic--geometric mean the weighted neighbor sum is at least
+$2\sqrt{2(2/3)^4}\,x_i>x_i$. The extra allocation is disjoint from the others because it starts at a nonexceptional index and ends at its
+designated exceptional neighbor. This proves the product inequality
+on every interval, including the ordinary size inequality on evaluating
+at one. Boolean factors preserve it by polynomial multiplication
+and preserve diamonds, also in a mixed rank-two interval.
+
+Take $n_q=\lceil q\log q\rceil$, $L_q=D_q\times B_{n_q-q}$, $q\ge3$.
+Then $E=\log(N_q/2^q)=q\log2+O(\log q)$ and $W=q!/2$.
+Stirling gives the stated limits, or any positive limit $c$ for
+$\log W/n_q$ by taking $n_q\sim q\log q/c$.
+For gaps $g_1+\cdots+g_m=n_q$ put $g=\max g_j$, with cut set $S$.
+Forget the second subset and the sign, leaving a Boolean chain.
+Fix any partial Boolean chain and one full completion. If $u_j$
+active indices enter gap $j$, $q!/2$ second permutations have the
+correct final sign, and at most $\prod_j u_j!\le g^q$ give the same
+lifted partial chain. Thus
+\[
+ \frac{q!}{2g^q}\le
+ \frac{f_S(L_q)}{\bb{n_q}{g_1,\ldots,g_m}}\le W(L_q).
+\]
+The upper bound follows since each partial chain has at least
+$\prod g_j!$ completions by the interval rank bounds and induction.
+As $n_q/E=\Theta(\log q)$, taking logarithms proves the assertion.
+For $S_q$ without orientations the middle ratio is exactly the
+hypergeometric average of $q!/\prod u_j!$, by counting independent
+second subsets at the cuts.
+\end{proof}
+
+The rank-four row $(1,16,72,16,1)$ has alternating sum 42.
+To see the failure of joins, take $q\ge5$ and the atoms $(1,1),(1,2)$.
+No rank-two common upper bound has consistent signs. Both orientations
+on $(\{1,2,3\},\{1,2,3\})$ are minimal common upper bounds and can
+reach the chosen top. Even an order embedding of the unoriented $S_q$
+in a lattice forces height at least $2q-2$. For nonempty proper $A,B$
+take the meet of the coatom pairs omitting $i\notin A$, $j\notin B$.
+The singleton pairs below that meet are exactly $A\times B$. Enlarge
+$A$ and $B$ separately, one element at a time up to size $q-1$, and
+adjoin the endpoints. This gives the claimed chain and excludes
+rank-preserving completion for $q>2$.
+
+In contrast, the injection in Lemma~\ref{lem:interval} works in any
+finite graded Eulerian lattice. In an interval $[u,v]$, summing
+$(-1)^{|S|}$ over subsets of its atoms whose join is $y$ gives
+$\mu(u,y)$ by Möbius inversion, since the cumulative sum vanishes at each
+$z>u$ by the binomial theorem. As $\mu(u,v)\ne0$, all atoms join to $v$.
+Thus in the proof of the lemma there is an atom of $[y,B']$ outside $B$.
+The argument explains the distinction between numerical rank
+inequalities and actual meet and join operations.
+
+\subsection{Eulerian posets with polytopal order complexes}
+\begin{proposition}\label{prop:spheres}
+There are Eulerian posets whose proper order complexes are polytopal
+balanced flag spheres, with nonnegative cd-index and Boolean lower
+bounds for the full poset's rank sizes, for which $E=O(n^{-1/2})$ and
+$\log W=\Omega(n^2)$.
+\end{proposition}
+\begin{proof}
+Put $n=2h+1$. At consecutive ranks $2i-1,2i$ place the vertices and
+edges of an $M_i$-gon with their incidences, where
+$M_i=\max(\bb n{2i-1},\bb n{2i})$. Order every earlier pair of
+ranks below every later pair and add endpoints. The proper order
+complex is the simplicial join of cycles of lengths $2M_i$, realized
+as the boundary of a free sum of centered polygons of those lengths.
+The ranks color it properly and comparable pairs generate simplices.
+Open intervals have spherical order complexes, by taking the link of
+a chain saturated outside the interval. Hence the poset is Eulerian,
+and its cd-index is nonnegative by Karu's theorem \cite{karucd}.
+The singleton surplus is exactly the sum of the absolute differences
+of successive paired binomial coefficients. Unimodality bounds it by
+$2\bb n{\lfloor n/2\rfloor}$, giving $E=O(n^{-1/2})$. On the other
+hand $\F=\prod 2M_i$. A positive proportion of pairs meet the middle
+half of the ranks, where $\bb nj\ge2^{\lfloor n/4\rfloor}$.
+Subtracting $\log n!$ leaves order at least $n^2$.
+\end{proof}
+
+The sphere here realizes the order complex. At $n=5$ an edge of the
+first decagon has interval sizes 4 and 22 in a poset of size 42, so
+the poset cannot itself be a face lattice. Balanced shadow inequalities
+apply to its order complex, whose ordinary $h_j$ sums flag $h_S$ over
+$|S|=j$. In the cone of cd-positive polynomials, adding a
+positive multiple of a cd-word containing two or more $\D$'s leaves
+each singleton flag number fixed. In the expansion $\C=a+b$,
+$\D=ab+ba$, at least two $b$'s are needed, while the full flag count,
+evaluation at $(2,2)$, increases without bound.
+
+\section{Volume products and exact face counts}\label{sec:volume}
+For a centrally symmetric $P$ set
+\[
+ X=\frac{d!|P||P^\circ|}{4^d},\qquad Y=\frac{s(P)}{3^d},
+ \qquad R=X/Y,\qquad C(P)=\left(\frac{d!|P||P^\circ|}{s(P)}\right)^{1/d}.
+\]
+For arbitrary $P$ set $T(P)=d!|P||(P-P)^\circ|$. A direct analogue
+of \eqref{eq:winter} using only faces would be
+\begin{equation}\label{eq:proposals}
+ d!|P||P^\circ|\le(4/3)^d s(P)\quad(P=-P),\qquad
+ T(P)\le(2/3)^d s(P)\quad(P\text{ arbitrary}).
+\end{equation}
+These are proposed \emph{upper} comparisons for the Mahler and Makai
+volumes. On centrally symmetric bodies both say $X\le Y$.
+We disprove them first by keeping $s$ close to $3^d$, and then by
+letting $X/Y$ grow without bound.
+
+\subsection{Hansen polytopes with sixteen excess faces}
+On the path $a-b-c-e$ add $m$ mutually nonadjacent vertices, each
+adjacent to $b,c$ only. Call the graph $G_m$, put $n=m+4$, $d=n+1$,
+and write $A_G$ for the convex hull of the indicator vectors of stable
+sets of $G$. The Hansen polytope is
+$H(G)=\conv\{\pm(1,\mathbf1_I): I\text{ stable in }G\}$.
+Freij, Henze, Schmitt and Ziegler \cite[Corollary~4.10]{hansen}
+give $s(H(G_m))=3^d+16$. In their signed-partition count the
+exceptional selected clique vertices each need a selected stable
+neighbor, and each selected stable vertex a selected clique nonneighbor.
+This excludes all extra vertices and forces both path endpoints and
+both middle vertices. Their four signs give the excess.
+
+\begin{proposition}
+For $d=m+5$,
+\[
+ X(H(G_m))=1+\frac1{d(d-1)(d-2)(d-3)} .
+\]
+Thus \eqref{eq:proposals} fails for every $d\ge11$ in this family.
+\end{proposition}
+\begin{proof}
+For $J\subseteq V(G)$ put $L(J)=|J|!\,|A_{G[J]}|$, $L(\varnothing)=1$,
+and $U(G)=\sum_J L(J)L(J^c)$. The section at height $2t-1$ is
+$tA_G-(1-t)A_G$. In the orthant with positive coordinates indexed by
+$J$ this is a Cartesian product of $tA_{G[J]}$ and the reflected
+$(1-t)A_{G[J^c]}$. Indeed stable-set polytopes are closed under
+decreasing individual nonnegative coordinates (thin a random
+independent set), so the positive and negative parts can be chosen on
+disjoint supports. Integrating $2t^{|J|}(1-t)^{n-|J|}$ gives
+$|H(G)|=2U(G)/(n+1)!$. Both split graphs $G_m,\bar G_m$ are perfect.
+By Hansen polarity \cite[Lemma~2.4]{hansen} the polar vertices are
+$\pm(1,-2\mathbf1_D)$ for cliques $D$. The map from $H(\bar G)$ has
+absolute determinant $2^n$. Consequently
+\[
+ X(H(G))=U(G)U(\bar G)/(2^n(n+1)!).
+\]
+
+For clarity we evaluate the two integer sums. In a split graph use
+simplex coordinates $y_c$ on the clique and the slack
+$y_0=1-\sum_c y_c$. Each stable coordinate ranges independently from
+zero to $y_0+\sum_{c\not\sim s}y_c$. Sufficiency follows by selecting
+a clique vertex (or none) with the indicated probabilities and then
+including each eligible stable vertex with a probability giving its
+prescribed marginal. This description applies on every induced
+subgraph. Expand the product of the upper endpoints. Each stable
+vertex chooses an eligible bin $c$ or $0$. If the bin occupancies are
+$b_j$, the simplex monomial integral multiplied by the factorial of
+the dimension is $\prod_j b_j!$.
+
+Color vertices according to $J$ or $J^c$ and use bins within each
+color. In $G_m$ only the two path endpoints have a private nonzero bin.
+If $h$ endpoints use theirs, the colors on the clique have four choices
+and determine those $h$ colors. The remaining $q=m+2-h$ stable
+vertices use their zero bins. Their total factorial weight over colors
+is $\sum_r\bb qr r!(q-r)!=(q+1)!$. Hence
+\[
+ U(G_m)=4\sum_{h=0}^2\bb2h(m+3-h)!
+       =4(m+1)!(m^2+7m+11).
+\]
+In the complement the two old middle vertices are stable. Each has
+one private eligible endpoint, and both may use the $m$ extras.
+After choosing $h$ private assignments there are $2^{m+2}$ clique
+colorings. The $q=2-h$ remaining labels can use the $m$ common bins
+or either of the two colored zero bins. This choice determines the
+label's color. For $b$ bins their total weight is
+$q!\bb{b+q-1}q$, by grouping labeled assignments by occupancy.
+This yields $U(\bar G_m)=2^{m+2}[(m+2)(m+3)+2(m+2)+1]$.
+The product gives $(d^2-3d+1)^2/[d(d-1)(d-2)(d-3)]$, as claimed.
+Thus $R>1$ iff $3^d>16d(d-1)(d-2)(d-3)$. The quotient of the two sides
+grows by $3(d-3)/(d+1)$ per step. Direct comparison through eleven
+gives the threshold.
+\end{proof}
+
+\begin{center}\small
+\begin{tabular}{lrrrrrrr}
+\toprule $d$&5&6&7&8&9&10&11\\\midrule
+$s$&259&745&2203&6577&19699&59065&177163\\
+$1/(X-1)$&120&360&840&1680&3024&5040&7920\\
+\bottomrule
+\end{tabular}
+\end{center}
+At eleven $R=155909043/155903440$. There is also a genuinely
+nonsymmetric rational realization violating the second inequality.
+For the height $z$ of $H=H(G_6)$ take the projective image
+$x\mapsto x/(1+\epsilon z(x))$ with $\epsilon=10^{-7}$.
+It preserves faces. Each original facet contains half the vertices,
+by the clique--stable-set pairing. Its complementary vertex set
+determines its unique opposite candidate. For the opposite pair
+$\pm u$, $u=z-2x_b$, the new normals are $\pm u+\epsilon z$,
+which are linearly independent. Hence the image is nonsymmetric.
+Radial inclusion between $H/(1+\epsilon)$ and $H/(1-\epsilon)$ shows
+that its $T$ is at least $[(1-\epsilon)/(1+\epsilon)]^{11}T(H)$.
+The factor is at least $1-22\epsilon$, which still gives strict
+failure by the displayed rational value of $R$.
+
+\subsection{Diagonal cube projections and powers}
+Put $C_n=[-1,1]^n$, $n=d+1$, and let $Z_d$ be its orthogonal projection
+onto $\mathbf1^\perp$. The signs of a nonzero exposing form in that
+hyperplane must include both signs, and every such pattern occurs.
+The segment normal fans distinguish their cones. Inclusion--exclusion,
+including the zero form, thus gives $s(Z_d)=3^{d+1}-2^{d+2}+2$.
+The sum of the projected areas of one facet in each opposite pair is
+$|Z_d|=2^d\sqrt n$. Its polar is
+$B_1^n\cap\mathbf1^\perp=(\Delta-\Delta)/2$ for
+$\Delta=\conv(e_1,\ldots,e_n)$. Indeed, a vector in the section has equal positive and negative masses of at most one half. Padding both equally gives two simplex points.
+The Gram determinant gives $|\Delta|=\sqrt n/d!$.
+Separating positive and negative coordinates in an affine standard
+simplex gives $|\Delta-\Delta|/|\Delta|=\sum_j\bb dj^2=\bb{2d}d$.
+It follows that
+\[
+ d!|Z_d||Z_d^\circ|=(d+1)\bb{2d}d,\qquad
+ R(Z_d)\sim\frac{1}{3}\sqrt{d/\pi}.
+\]
+At $d=27$, $X=851785998721049/281474976710656>3>Y$.
+Since $X_{d+1}/X_d=(d+2)(2d+1)/(2(d+1)^2)>1$, this covers every
+larger $d$. Direct integer comparisons below 27 give the first strict
+failure in the family. The polars are single central hyperplane
+sections of cross-polytopes.
+
+Both $X$ and $s$ multiply under products and free sums. For dimensions
+$d,e$ the polar of a product is a free sum, with volume
+$|P^\circ||Q^\circ|/\bb{d+e}d$ by integration of its two gauges.
+Thus powers of any example with $R>1$ defeat every subexponential
+multiplicative repair to \eqref{eq:proposals}. At dimension 75 the
+required replacement for $4/3$ is at least
+$C(Z_{75})=(4/3)R(Z_{75})^{1/75}\in(1.342240,1.342241)$.
+The Hansen formulas further exclude $X\le Y^A$ and
+$X-1\le C_1(Y-1)^\alpha$ for all fixed positive $A,C_1,\alpha$, since
+$X-1$ decays polynomially and $Y-1$ exponentially.
+Winter allocates product volume to flags by pulling in the order of
+vertex heights. For a fixed flag the height gaps lie in a unit simplex.
+The two examples show why collecting those simplices by a single face
+cannot preserve the proposed total budget. Even in the plane,
+$3^d\F/(2^d d!s)$ is $27/28$ on the triangle and $27/26$ on the hexagon.
+
+\paragraph{Half-vertex rigidity.}
+Every facet of a Hanner polytope contains half the vertices. Induct
+over products (a facet restricts one factor) and free sums (a facet
+uses one facet of each factor). More generally in any centered
+realization with this incidence property, a facet contains exactly
+one vertex from each opposite pair. Normalized to support one, its
+form is $-1$ on all other vertices. The matrix of all these values
+is determined by incidence and has rank $d$, since the vertices
+and facet normals span. Use $d$ independent rows as linear coordinates. Then the labeled vertex columns agree in every centered
+realization. This proves linear equivalence, and after rescaling and
+translation also gives $0/1$ coordinates. A nonsymmetric realization
+of a Hanner type still satisfies the general inequality in
+\eqref{eq:proposals}, by \eqref{eq:winter} and its $2^d d!$ flags.
+
+\subsection{Clipped cubes}
+A weaker upper bound $C(P)<2$ with a uniform gap would imply a fixed
+face base above two using sharp Mahler. A uniform bound below $\pi/2$
+would suffice already using Kuperberg. From \eqref{eq:winter} and the
+simple or simplicial flag bound we get $C(P)\le\sqrt2$ on those
+centrally symmetric classes. Also $d!|P||P^\circ|\le d!\kappa_d^2<
+(2\pi)^d$ by Blaschke--Santaló, where $\kappa_d$ is the unit ball
+volume. The ratio in the strict inequality is less than one at
+$d=1,2$ and gains a factor $(d+1)/(d+2)$ at $d+2$. Hence $s\ge4^d$
+suffices for $C(P)<\pi/2$, and $s\ge\pi^d$ for $C(P)<2$.
+
+\begin{proposition}
+If $1\le k\le d$ is an integer and
+$P_{d,k}=\{x:\|x\|_\infty\le1,\ \|x\|_1\le k\}$, then $C(P_{d,k})<\pi/2$.
+\end{proposition}
+\begin{proof}
+Maximizing a linear form fills coordinates in order of absolute
+coefficient. A face with slack in the one-norm fixes $i<k$ signed
+coordinates to one in absolute value. A vertex fixes $k$. On any other face in the tight one-norm boundary a nontrivial tied block carries the
+residual mass $k-i$ on $m-i>k-i$ coordinates. The nonzero-allowed
+coordinates, their signs and the saturated subset identify the face.
+Inclusion--exclusion in the positive cube orthant computes the volume.
+In the polar, the $k$ largest absolute coordinates must sum to at most
+one. In an ordered orthant consecutive coordinate gaps have weights
+$\min(j,k)$ in this inequality. Integration on the resulting simplex,
+and multiplication over $2^d d!$ signed orders, gives
+\begin{align}
+ s&=\sum_{i=0}^k 2^i\bb di+
+       \sum_{m=k+1}^d2^m\bb dm\sum_{i=0}^{k-1}\bb mi,\nonumber\\
+ X&=\frac{1}{k!k^{d-k}}\sum_{j=0}^{k-1}(-1)^j\bb dj(k-j)^d .\label{eq:clipped}
+\end{align}
+Write $\theta=k/d$. The two defining balls give
+\[
+ X\le\min\bigl\{k^k/k!,\ d!/(k!k^{d-k})\bigr\}.
+\] Unconditional polytopes have
+$s\ge3^d$ \cite{sanyalwinter}. For $\theta\le1/8$ this gives
+$C\le(4/3)e^{1/8}<\pi/2$. For $\theta\ge2/3$ it gives
+$C\le(4/3)(3/2)^{1/3}<\pi/2$ by bounding the factors $j/k$.
+
+In the remaining range count just $k-1$ saturated coordinates and a
+tied block of length at least two. With $u=d-k+1$ this contributes
+$L=2^{k-1}\bb d{k-1}(3^u-1-2u)$. For $d\ge300$ the last factor is
+at least $3^u/2$. The modal binomial probability at parameter $k/d$
+is at least $1/(d+1)$. Writing $h(t)=-t\log t-(1-t)\log(1-t)$,
+and using $k/u\ge1/8$, we get
+\[
+ L\ge\frac3{32(d+1)}
+     [3e^{h(\theta)}(2/3)^\theta]^d\ge4^d .
+\]
+The logarithm in brackets is concave and the bracket exceeds $33/8$
+at both endpoints, by raising to the eighth and third powers.
+Moreover $3\cdot33^{300}>32\cdot301\cdot32^{300}$, and the comparison
+propagates by ratios. For $d<300$ the same layer test leaves precisely
+80 middle-range pairs, the largest dimension being 87. On each,
+\eqref{eq:clipped} gives $4^d X<s(157/100)^d$ by integer comparison.
+\end{proof}
+
+\subsection{Sharp three-dimensional strata}
+A common cutoff for both inequalities in \eqref{eq:proposals} is
+$s\ge (3/4)^d d!\kappa_d^2$. The general case follows by applying Brunn--Minkowski
+to $D=(P-P)/2$, which gives $|P|\le|D|$, and then applying Blaschke--Santaló to $D$.
+The cutoffs for $d=3,4,5,6$ are approximately $44.4132$, $184.9251$, $789.0136$ and $3422.1324$. Stirling gives $d!\kappa_d^2\sim
+(2\pi)^d\sqrt{2/(\pi d)}$.
+
+For a centrally symmetric three-polytope $s=2f_1+3=2(f_0+f_2)-1
+\equiv3\pmod4$. Six vertices force a linear octahedron, and hence
+$s=27$, with the same conclusion for six facets by polarity.
+The cutoff covers $s\ge47$, and at $s=31,35$ polarity reduces the
+problem to eight vertices with eight or ten facets.
+With four antipodal vertex pairs write the polytope as the projection
+of $B_1^4$ along a relation vector $w$, up to linear equivalence.
+Generally for $n=d+1$ the projection is linearly equivalent to the
+orthogonal projection onto $w^\perp$. Let $f_w(0)$ be the density at
+zero of $\sum_i w_i U_i$ for independent uniforms on $[-1,1]$.
+The cross-polytope facet projection formula gives projected volume
+$\sum_\varepsilon|\varepsilon\cdot w|/(2d!\|w\|_2)$, since each facet
+has area $\sqrt n/d!$ and unit normal $\varepsilon/\sqrt n$.
+The polar is a cube section, with volume $2^n\|w\|_2 f_w(0)$ by coarea.
+For independent uniform signs this reads
+\begin{equation}\label{eq:boxdensity}
+ X=2\,\mathbb E|\varepsilon\cdot w|\,f_w(0).
+\end{equation}
+For $w=\mathbf1$ the pairs $(s,X)$ in dimensions three through six are
+$(27,1)$, $(141,575/512)$, $(303,33/32)$ and $(1429,41209/36864)$.
+Indeed with $j$ free coordinates and $l$ fixed positive ones, feasible
+relative interior means $|2l-n+j|<j$ or $j=0=2l-n$. Each case has multiplicity
+$\bb nj\bb{n-j}l$. Box inclusion--exclusion gives
+$2^n(n-1)! f_w(0)=\sum_{l\le n/2}(-1)^l\bb nl(n-2l)^{n-1}$.
+
+Change signs to make $w_i\ge0$. Extremality of all eight labels
+requires every positive weight to be strictly less than the sum of
+the others, by the unique linear relation. A facet is either triangular
+or quadrilateral. The quadrilaterals correspond precisely to signs
+$\varepsilon\cdot w=0$, since these signs define cube vertices of the polar
+section and expose all four chosen labels. Conversely four labels use
+all pairs. A zero weight cannot give a balance under the strict
+inequality above, so each balance is a partition into two pairs.
+Euler and edge incidence give $f_2=12-q$, for $q$ quadrilaterals.
+
+\begin{proposition}
+Among centrally symmetric three-polytopes with $s=31$ the maximum
+of $|P||P^\circ|$ is $100/9$. At $s=35$ it is
+\[
+ \frac{32}{3}\,\frac{(2-t)(3-4t^2)}{6(1-t)},\qquad
+ 3-16t+20t^2-8t^3=0,\quad 0<t<1/2 .
+\]
+Both maxima are attained.
+\end{proposition}
+\begin{proof}
+For $s=31$ two balanced partitions force weights $(1,1,r,r)$ with
+$0<r<1$, up to scaling and permutation. The sign mean is $1+r/2$.
+The sum of two unit uniforms has density $(2-|x|)/4$ for $|x|\le2$
+and mean absolute value $2/3$, hence $f_w(0)=1/2-r/6$.
+Equation~\eqref{eq:boxdensity} gives $X=1+(r-r^2)/6\le25/24$,
+attained at $r=1/2$.
+
+For $s=35$ the unique balanced partition pairs the outer two and
+inner two sorted weights. Normalize to $(1-t,1-u,u,t)$,
+$0<t\le u\le1/2$. Summing the signs gives mean $1-t/2$. For example
+the two independently signed pairs of weights summing to one have
+absolute sums $1,1-2t$ and $1,1-2u$, each equiprobable within its pair. Averaging their maximum gives the claim. For $V_x=(1-x)U+xU'$ the
+density on the positive axis is $1/[2(1-x)]$ to $1-2x$, then
+$(1-z)/[4x(1-x)]$ to one. As $x$ increases, the density rises at the
+origin and falls on the common terminal interval, with just one crossing
+(the intervening comparison is a decreasing line against a constant).
+Thus $|V_x|$ decreases in stochastic order. Integrating the decreasing
+density of $V_t$ against $|V_u|$ maximizes $f_w(0)$ at $u=1/2$.
+There it is $1-\mathbb E|V_t|=1-(1-t)/2-t^2/[6(1-t)]$, by conditioning
+on $U'$. We obtain $X\le(2-t)(3-4t^2)/(6(1-t))$ with equality at
+that $u$. The derivative has the sign of the displayed cubic. The
+cubic decreases from positive to negative on $[0,1/2]$, since its
+derivative is $-8(1-t)(2-3t)$. Its unique zero is in
+$(0.26721438,0.26721439)$. These weights give exactly one partition
+and retain all eight vertices, so the maximum, about $11.41082$ in
+unnormalized volume, is attained.
+\end{proof}
+
+The maxima are below $32s/81$, the three-dimensional target.
+At $s=39$ the endpoints up to polarity are $(8,12),(10,10)$, and at
+$s=43$ only $(10,12)$ remains by $f_2\le2f_0-4$. With eight vertices
+Ball's cube-section bound \cite{ball} gives $f_w(0)\le1/(\sqrt2\|w\|_2)$,
+hence $X\le\sqrt2<39/27$ by Cauchy--Schwarz. A facet with half the
+vertices gives a twisted prism over a polygon $A$. Put $D=A-A$.
+The integrated areas of $tA-(1-t)A$ along the height $2t-1$ equal
+$(2|A|+|D|)/3$ by planar mixed area. The polar has height
+$2-h_D(y)$ for $y\in2D^\circ$, of integral $8|D^\circ|/3$.
+Thus the product is $(8/9)(2|A|+|D|)|D^\circ|\le4\pi^2/3$ by
+Brunn--Minkowski and planar Santaló. This also treats the dual
+case. Exact maxima at 39 and 43 faces remain undetermined here.
+
+\paragraph{Further comparisons.}
+For any three-polytope with $e$ edges, $\F=4e$ and $s=2e+3$.
+Equation~\eqref{eq:winter} gives the general bound in
+\eqref{eq:proposals} for $e\le12$, and the ball cutoff covers $e\ge21$.
+In dimension four $\F=4f_{02}$, so $27f_{02}\le32s$ suffices for either
+proposal in its domain. A centrally symmetric exception would need
+$81\le s\le181$, $s\equiv1\pmod4$ and the opposite strict incidence
+inequality. In dimension two Winter gives $|P||(P-P)^\circ|\le m/2$
+for an $m$-gon, enough for $m=3,4$. For $m=5$ the difference body has
+at most ten edges. The regular-polygon maximum \cite{meyerreisner}
+and Brunn--Minkowski give $|P||(P-P)^\circ|\le
+100\sin^2(\pi/10)/4<22/9$. For $m\ge6$ the cutoff applies.
+This proves the planar general comparison, including all symmetric
+polygons in their equivalent normalization.
+
+On a simplex $T=d+1$. Indeed, in standard simplex coordinates the polar
+difference condition is $\max(0,y_i)-\min(0,y_i)\le1$. The positive
+orthant contributes volume one, and for negative minimum $y_i=-t$,
+$0<t<1$, the other coordinates range in $[-t,1-t]$.
+Here $s=2^{d+1}-1$ and $(2/3)^d s\ge d+1$ by induction.
+On a cross-polytope $T=2^d$ with $s=3^d$.
+After $k$ stackings over simplex facets, $s=2^{d+1}-1+k(2^d-2)$
+and $f_{d-1}=d+1+k(d-1)$, by counting the proper boundary faces
+in each attached simplex. Winter gives $T\le f_{d-1}$ for simplicial
+polytopes, and $(2/3)^d(2^d-2)\ge d-1$ for $d\ge6$, first by
+substitution and then by growth by more than $4/3$ per step. This proves
+the general comparison for these stacked types and their dual types,
+using flag invariance. For cyclic polytopes the corresponding sufficient
+test is $\sum h_i\le(2/3)^d\sum2^ih_i$, where
+$h_i=\bb{N-d-1+i}{i}$ through the middle and the row is symmetric.
+
+For arbitrary factors $T$ multiplies on Cartesian products by the polar
+free-sum volume formula. In a geometric bipyramid over $A$ of dimension
+$m$, with apex-height difference $b$, the volume is $b|A|/(m+1)$.
+For each $y\in(A-A)^\circ$ the allowable polar difference fiber has
+length at most $2/b$ from the two apex inequalities. Hence
+$T(\mathrm{bipyr}\,A)\le2T(A)$ and $s$ triples, propagating the general
+bound. For a unit-height pyramid the fiber has length $2-h_{A-A}(y)$,
+giving $T(\mathrm{pyr}\,A)=(m+2)T(A)/(m+1)$ and $s(\mathrm{pyr}\,A)=2s(A)+1$.
+
+Finally for fixed dual exponents $1<p,q<\infty$ the $d$-th root of
+$d!|B_p^d||B_q^d|$ tends to
+$4\Gamma(1+1/p)\Gamma(1+1/q)p^{1/p}q^{1/q}$ by the beta integral and
+Stirling. If $B_2^d\subseteq P_d\subseteq(1+\delta_d)B_2^d$ with
+$\delta_d\to0$, its vertex directions cover the sphere by caps of
+radius $\arccos((1+\delta_d)^{-1})$. By polar integration each cap
+has proportion at most a polynomial in $d$ times the sine of that
+radius to power $d-1$, so $f_0(P_d)^{1/d}\to\infty$. These
+approximations eventually exceed the volume cutoff. Generic continuous
+samples of antipodal vertices are simplicial almost surely by the
+finite determinant tests, a class already covered by Stanley's theorem.
+
+\section{Outside pairs and the six-dimensional problem}\label{sec:six}
+
+\begin{theorem}[Outside pairs and dimension six]\label{thm:six}
+Assume the $3^j$ face bound in dimensions $j=d-1,d-2$, where $d\ge3$.
+If a linear hyperplane contains all but at most two antipodal vertex
+pairs of a centrally symmetric $d$-polytope, then $s(P)\ge3^d$.
+With any number of outside pairs the conclusion holds if the coupling
+map below has rank at most one or if all projected fibers are
+nondegenerate. The dual statements hold for facet-normal pairs.
+
+In dimension six, $s(P)\ge729$ whenever $f_0\le16$, $f_5\le16$,
+or all faces of dimension at most four are simplices.
+\end{theorem}
+
+\subsection{Sections with segment fibers}
+Extend the span of the inside pairs to a hyperplane using additional
+vertex representatives if necessary. One outside pair gives, after a
+shear, a bipyramid, and triples the count. In polar coordinates write
+the inside constraints as $y\in Q$, with $Q$ a bounded centrally
+symmetric $(d-1)$-polytope, and the remaining $k$ pairs as
+$|x_i|\le1$, $x_i=g_i(y)+u_i z$ in the single transverse variable
+$z$. Choose signs so $u_i>0$. Eliminating $z$ gives the polar as
+\begin{equation}\label{eq:fiber}
+ K=\{(y,x)\in Q\times C_k: Bx=L(y)\},\quad
+ \ker B=\R u,\quad \rk B=k-1 ,
+\end{equation}
+where $L=B(g_1,\ldots,g_k)$. Let $Z=BC_k$ and $R=Q\cap L^{-1}Z$.
+The projection to $y$ is onto $R$, centrally symmetric and full
+dimensional in $Q$ since zero lies in the interiors. Each face of an
+affine section comes from a unique ambient face whose relative
+interior meets the section, as seen by taking the minimal ambient
+face of a relative-interior point. Conversely the intersection with
+a contributing ambient face has relative interior in its relative
+interior. Thus the exact contribution from a face $F$ of $Q$ is
+\begin{equation}\label{eq:section}
+ \#\{G\le C_k:G\ne\varnothing,\quad L(\ri F)\cap B(\ri G)\ne\varnothing\}.
+\end{equation}
+The fiber has positive length precisely over $\operatorname{int}Z$
+in image coordinates. An interior image has an open-cube preimage, and conversely a nondegenerate segment has a midpoint in the open cube because
+every component of $u$ is nonzero.
+
+Call a nonempty face $D$ of $R$ collapsed if $L(D)\subset\partial Z$.
+A supporting equality at one relative-interior point holds throughout
+$D$, so the remaining faces have positive length over their relative
+interiors. Let $c$ count the collapsed faces. Above each other $\ri D$
+the upper endpoint is the minimum of finitely many affine functions
+in the height coordinate $z$. Count all cells of its upper graph with
+relative interiors projecting there, in all dimensions, and subtract
+one for that $D$. Denote the sum of these excesses by $e_+\ge0$. Then
+\begin{equation}\label{eq:collapse}
+ s(K)=3s(R)-2c+2e_+ .
+\end{equation}
+Indeed each $D$ has a full inverse-image face. Over its noncollapsed
+relative interior the intermediate fiber points satisfy all outside
+inequalities strictly and hence belong to the relative interior of
+this lift. Each other face there is on just one endpoint graph.
+On a collapsed face the common endpoint is affine, by convexity and
+concavity, so its graph is exactly the full lift. Intersecting the
+projected graph subdivision with base faces amounts to taking faces of
+$K$, since the lifts of the base faces are exposed. Inversion exchanges
+the upper and lower total counts. This proves \eqref{eq:collapse} and
+gives $s(K)\ge3s(R)\ge3^d$ if $c=0$, or more generally $e_+\ge c$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.94cm,y=.82cm,thick,every node/.style={font=\small}]
+\fill[blue!6] (0,0)--(1.1,1.4)--(3.1,1.8)--(5,.55)--(5,-.55)--(2,-1.25)--cycle;
+\draw (0,0)--(1.1,1.4)--(3.1,1.8)--(5,.55)--(5,-.55)--(2,-1.25)--cycle;
+\draw[dashed] (2.55,-1.12)--(2.55,1.69);
+\draw[->] (2.55,-1.38)--(2.55,-1.98);
+\draw[very thick] (0,-2.1)--(5,-2.1);
+\fill (0,0) circle (2pt) (0,-2.1) circle (2pt) (5,-2.1) circle (2pt);
+\node[left] at (-.05,0) {point fiber};
+\node[right] at (5.15,0) {segment fiber};
+\node[above] at (2.72,1.87) {upper graph};
+\node[below] at (2.5,-2.1) {projection to a base face};
+\end{tikzpicture}
+\caption{A slice of a piecewise affine height interval. A positive-length
+fiber distinguishes its two endpoint graphs. At a collapse only their
+common lift is counted. The slice depicts local fiber types.}
+\end{figure}
+
+If $\rk L=0$ the section is a product with a segment. For rank one,
+$B^{-1}(\operatorname{im}L)\cap C_k$ is a centrally symmetric polygon
+in a plane. Its projected coordinate takes values in $[-A,A]$ and in
+\eqref{eq:fiber} is set equal to a nonzero form $t(y)$.
+For two outside pairs, sign choices in a
+square give the coordinate $a x_1+b x_2$, $a\ge b>0$, with
+$A=a+b$ and interior break heights $\pm(a-b)$.
+For any such polygon, terminal edges would be opposite edges, hence
+all fibers nondegenerate. Otherwise the extremes are vertices.
+Put $Q_h=Q\cap\{|t|\le h\}$. The polygon interior and the two terminal
+vertices count exactly $s(Q_A)$ by \eqref{eq:section}. The upper
+boundary chain has an interior breakpoint (otherwise so would the
+opposite chain be a single chord and the polygon would be degenerate).
+Choose one and its opposite on the lower chain. With $p$ the absolute
+break height, the two coarsened chains have the six open-face labels
+\[
+ \{p\},\ \{-p\},\ (-A,p),\ (p,A),\ (-A,-p),\ (-p,A).
+\]
+The actual chains refine these sets and can only increase the count.
+
+For $p>0$ they give at least $2s(Q_p)$. An open height image
+$t(\ri F)$ meeting $(-p,p)$ gets the two long intervals, and for each
+breakpoint that it contains use its singleton and the adjacent exterior
+interval. All allocated labels are distinct. A singleton height strictly
+between the breaks gets the two long intervals. A singleton at a break
+gets that singleton and the long interval containing it.
+For $p=0$ the six labels are two copies each of $\{0\},(0,A),(-A,0)$.
+The first label is met by exactly $s(Q_0)$ face interiors.
+To count the positive label, cut $Q$ by $0\le t\le\eta$,
+$0<\eta<\min(A,\max_Q t)$. Each face of the bottom $Q_0$ extends up
+one rank outside it, as in Lemma~\ref{lem:interval}, and is recovered
+by intersection. Each extension meets $0<t<\eta$ in its relative
+interior and is the restriction of a different face of $Q$.
+Reflection treats the negative label. We have proved
+\[
+ s(K)\ge
+ \begin{cases} s(Q_A)+2s(Q_p),&p>0,\\
+                s(Q_A)+6s(Q_0),&p=0 .
+ \end{cases}
+\]
+The positive slabs have dimension $d-1$ and $Q_0$ has dimension $d-2$.
+The two lower-dimensional hypotheses imply the first part of
+Theorem~\ref{thm:six}.
+
+\subsection{An essential rank-two coupling}
+For $B(x)=(u,v)=(x_1-x_3,x_2-x_3)$ the image hexagon $Z$ has
+$|u|,|v|,|u-v|\le2$. Cut it by a second hexagon $S$ defined by
+$|2u-v|,|2v-u|,|u+v|\le7/2$. Each of the six new lines cuts one
+corner, leaving part of each old edge, so $Z\cap S$ is a dodecagon.
+In $C_3$ the preimages truncate just the six mixed-sign vertices.
+Each signed form takes value four at its target and at most two
+elsewhere. Each cut is less than halfway along an edge and the six
+cut-off corner regions are disjoint (also in the image hexagon).
+Each simple vertex truncation adds three edges. The resulting
+three-polytope $M$ has 30 edges, hence $s(M)=63$.
+In \eqref{eq:fiber} take $Q=C_3\times S$ and $L$ the projection to $S$.
+All three original cube pairs in $M$, all three truncation pairs and
+all three pairs of the external cube are essential. The first six
+inside pairs from $Q$ annihilate the diagonal fiber direction.
+Consequently $K^\circ$ has eighteen vertices, with three pairs outside,
+and
+\[
+ s(K)=27\cdot63=1701<2025=3\cdot27\cdot25=3s(R).
+\]
+Over a planar image containing the whole of $Z$, the 27 cube faces
+supply 13 base labels (the hexagon and its boundary) and seven interior
+upper and seven interior lower labels. In particular they cannot supply
+the base and nine additional labels on each side.
+
+Every centrally symmetric polytope with $m$ facet pairs is a section
+of $C_m$ by evaluation of its supporting forms. For the section
+$C_m\cap\ker A$, fix a cube face with free indices $J$ and signs
+$\varepsilon$ on the complement. It contributes precisely when
+\[
+ -\sum_{i\notin J}\varepsilon_i a_i\in
+ \ri\sum_{j\in J}[-a_j,a_j],
+ \qquad \dim(\text{section face})=|J|-\rk A_J ,
+\]
+where $a_i$ are the columns of $A$. This follows from the relative
+interior of the linear image of an open box and the affine fiber
+dimension. In rank two test strict support inequalities in directions
+perpendicular to the free columns. In rank three use nonzero cross
+products of two free columns. These normals include all zonotope
+facet normals, since a facet has free generators spanning a hyperplane.
+At deficient rank impose membership in the span first and test in
+that span, including the singleton case. Independently, solve for the
+unfixed coordinates of a cube-section vertex by Cramer's rule on every
+nonsingular column basis and every complementary sign pattern.
+Intersect coordinate-side vertex sets to count faces. The two counts
+give Table~\ref{tab:sections}. The integer matrices are specified
+in the verification program.
+
+\begin{table}[ht]
+\centering\small
+\caption{Six-dimensional sections. The middle column lists $f_0$ through $f_5$.
+The final three inputs have three essential outside pairs.}\label{tab:sections}
+\begin{tabular}{lrr}
+\toprule Section & Face vector & $s$\\\midrule
+Coordinate cube &(64,192,240,160,60,12)&729\\
+Two octahedra, product &(36,144,240,204,88,16)&729\\
+Eight planar directions, one balance &(128,422,536,330,104,16)&1537\\
+Eight planar directions, two block balances &(146,476,594,356,108,16)&1697\\
+Prism on a bipyramid over the four-cube &(36,146,240,200,88,18)&729\\
+Three balanced triples &(96,384,570,390,126,18)&1585\\
+Nine coordinate and two-coordinate roots &(196,696,894,520,144,18)&2469\\
+Two planes sharing one direction &(94,344,488,336,116,18)&1397\\
+\midrule
+Truncated cube times cube &(160,480,576,352,114,18)&1701\\
+Transverse weights $(1,1,1)$ &(132,496,684,432,130,18)&1893\\
+Transverse weights $(2,1,1)$ &(186,634,806,476,136,18)&2257\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The toric estimate and the sixteen-vertex theorem}
+Let $(v,e,p,q,r,b)=(f_0,f_1,f_2,f_3,f_4,f_5)$ and $I=f_{05}$.
+Use Stanley's toric polynomial of the lower face intervals,
+\[
+ h_P(t)=\sum_{\varnothing\le F<P} g_F(t)(t-1)^{d-1-\dim F},
+ \qquad g_{F,i}=h_{F,i}-h_{F,i-1}\quad (0\le i\le\lfloor\dim F/2\rfloor),
+\]
+where $h_{F,-1}=0$, $g_\varnothing=1$. For simplices $g=1$.
+A'Campo-Neuen's theorem \cite{acampo,swz} says
+$h_P(t)-(1+t)^d$ has nonnegative symmetric unimodal coefficients
+for centrally symmetric real polytopes. In particular the weighted
+count $h_P(2)=\sum_{F<P}g_F(2)\ge3^d$ in every dimension. Subtracting
+the local excesses $g_F(2)-1$ is the obstacle for the ordinary count.
+
+In dimension six the first interior excess coefficient is $u=v-12$.
+For $0\le\beta\le4$ the weights on each symmetric pair in
+$h_P(2)-\beta h_P(1)$ are positive, including the single middle
+weight. Since all five interior excesses are at least $u$, this gives
+\begin{equation}\label{eq:beta}
+ h_P(2)-\beta h_P(1)\ge729-64\beta+(62-5\beta)(v-12).
+\end{equation}
+Also $h_P(1)=\sum_{\dim F=5}g_F(1)$.
+For $v\le14$ the polar is a central hyperplane section of the
+seven-cube (or the six-cube itself). Kitamura's cube-section lemma
+\cite[Lemma~4.1]{kitface} applies, as does the more general Hanner
+section theorem \cite[Theorem~1.1]{hansection}.
+
+Suppose the $4$-skeleton is simplicial. At $v=16$ a facet is a
+simplicial five-polytope with $6+j$ vertices, $0\le j\le2$, since
+it misses the opposite of each of its vertices. Then
+$g_F=1+jt+lt^2$, with $0\le l=f_1(F)-5f_0(F)+15\le j(j+1)/2$ by
+the graph bound and toric nonnegativity. Thus
+$(g_F(2)-1)/g_F(1)=(2j+4l)/(1+j+l)\le8/3$.
+All lower faces have $g=1$. At $\beta=8/3$, \eqref{eq:beta} gives
+$s\ge 977-(8/3)84=753$.
+For $v\ge18$ take $\beta=4$. Every five-facet (also nonsimplicial)
+has $4g_F(1)-(g_F(2)-1)=4+2g_{F,1}\ge4$.
+Here $s\ge473+42(v-12)+4b\ge729$, since $b\ge12$.
+
+Finally take eight vertex pairs. If six representatives are dependent,
+a hyperplane contains all but two pairs. Apply the reduction with
+the theorems in dimensions five \cite{kitface} and four \cite{swz}.
+Otherwise every subset of at most six is independent. A proper
+$k$-face spans a linear space of dimension $k+1$, and uses distinct
+pairs. For $k\le4$, $k+2$ of its vertices would be a dependence among
+at most six representatives. Thus the $4$-skeleton is simplicial.
+Polarity proves the facet assertion and completes Theorem~\ref{thm:six}.
+
+\paragraph{Why toric face weights can be large.}
+For $Q=\Delta_a\times\Delta_a$ the formula of Eu, Lo and Tsai
+\cite[Lemma~1 and Theorem~5]{eulo} gives $g_Q(t)=\sum_i\bb ai^2t^i$.
+Thus $g_Q(1)=\bb{2a}a$ and $g_Q(2)^{1/(2a)}\to1+\sqrt2$.
+For the latter, bound the sum of squares of $\bb ai2^{i/2}$ between
+$(1+\sqrt2)^{2a}/(a+1)$ and $(1+\sqrt2)^{2a}$.
+Yet $s(Q)^{1/(2a)}\to2$. One cannot control $g_Q(2)$ by
+$(\sqrt2+o(1))^{\dim Q}$ at small face base. On the $d$-cube,
+Gessel's formula also gives $g_{C_d}(1)=\bb{2d}d/(d+1)$
+\cite{gessel}.
+
+\subsection{Necessary conditions on a counterexample}
+Euler's relation gives $t=v+p+r=e+q+b$ and $s=1+2t$. All proper
+face counts are even, so $s<729$ implies $s\le725$, $t\le362$ even.
+Neither side is simple, hence $e\ge3v+2$, $r\ge3b+2$ by the degree
+bound and parity. The simplex rank bounds give $p,q\ge36$.
+Thus $3v+b,v+3b\le326$. With $18\le v\le b$ by polarity, these
+coarse conditions leave 715 pairs. Each $0,2,4$ or $1,3,5$ chain
+completes in eight ways by three diamonds and occurs with its antipode.
+Hence $\F$ is divisible by 16. Sharp flag equality at $46080$ forces
+a Hanner polytope by the Mahler equality cases, so a counterexample
+satisfies
+\begin{equation}\label{eq:required}
+ \F\ge46096,\qquad f_{024}=f_{135}\ge5762 .
+\end{equation}
+All numerical restrictions using \eqref{eq:required} use this
+external equality input.
+
+Every facet $F$, its opposite and their parallel central section
+supply disjoint sets of ambient faces by the relative-interior
+correspondence. Therefore $s\ge2s(F)+243$ by the five-dimensional
+theorem for the central section. It follows that $s(F)\le241$ on
+both sides of polarity, including vertex figures.
+Repeatedly using $s(A)\ge2s(H)+1$ at a facet $H$ by
+Lemma~\ref{lem:interval}, and oddness of the total in even dimension
+from Euler's identity, gives caps 119, 59, 29 on four-faces,
+three-faces and polygons. A polygon has at most 14 vertices.
+For a four-face with $n$ vertices, $m$ facets and $e'$ edges one has
+$2n+m\le e'+m\le59$, hence $n\le27$. In three dimensions
+$3n\le2e'\le56$, whence $n\le18$.
+
+At $v=18$, every rank-$a$ subset of the nine pair representatives with
+$a\le5$ contains at most $a+1$ vectors. Otherwise extending its span
+to rank five with $5-a$ representatives leaves at most two pairs
+outside. Thus a nonsimplex $j$-face for $j\le4$ has exactly $j+2$
+vertices and a single affine dependence. There must be such a face
+by Theorem~\ref{thm:six}. Extending its span leaves exactly three
+outside pairs. The polygon, three-face and four-face vertex caps at
+this endpoint become $4,5,6$. The same conclusions hold dually.
+The noncircuit vertices of a one-dependence face are pyramid apices
+(deleting a coloop drops its affine dimension). In a rank-three Gale
+dual of the nine representatives, a primal circuit of size $k$ has
+as complement a rank-two flat of $9-k$ columns by matroid duality.
+The signed supporting condition is additional to that incidence.
+
+\paragraph{Toric defect.}
+Write $D=\sum_{2\le\dim A\le4}(g_A(2)-1)$. For every five-facet
+$g_{F,1}=f_0(F)-6$. In the difference $h_P(2)-4h_P(1)$ the quadratic
+facet term cancels. Consequently
+\[
+ s=h_P(2)-4h_P(1)+2I-8b-D .
+\]
+Set $G=h_2-h_1-9=e+f_{02}-3p-6v+12$, $H=h_3-h_2-5$. Both differences are
+nonnegative by the symmetric toric bound. The formula for $G$ follows
+by expanding the two highest nonleading coefficients in the recursion,
+including $g_{A,1}=f_0(A)-3$ for polygons. By symmetry the five interior
+excesses over the binomial row are $u,u+G,u+G+H,u+G,u$.
+Substitution gives the exact primal and dual identities
+\begin{equation}\label{eq:defect}
+ D=2I-8b+42(v-18)+16G+4H+(725-s).
+\end{equation}
+In particular $D\ge4b+2(I-6b)+42(v-18)$ on each side.
+
+\paragraph{Local inequalities in dimensions three to five.}
+On each polyhedron $2f_1\ge3f_0$. In dimension four use the planar
+inequality from \eqref{eq:5flags} and nonnegativity of the toric $g_2$. In dimensions four and five the latter is respectively
+$f_1+f_{02}-3f_2-4f_0+10$ and $f_1+f_{02}-3f_2-5f_0+15$, by
+the defining recursion and toric hard Lefschetz \cite{karuhl}.
+In dimension five let $k_A,m_A$ be the numbers of vertices of a
+polygon and its dual polygon. Three nonnegative expressions are
+\[
+ \sum_A(k_A-3)(m_A-3)=f_{024}-3f_{02}-3f_{24}+9f_2,\qquad
+ 2f_{13}-3f_{03},\qquad 2f_{13}-3f_{14}.
+\]
+The last two sum the degree bound on three-faces and its polar.
+Their sum with the first expression is $9f_2-6(f_1+f_3)$, since Euler on three-faces gives $f_{03}=f_{13}-f_{24}+2f_3$ and its dual,
+and $f_{024}=2 f_{13}$ by counting flags. Global Euler therefore gives
+\begin{equation}\label{eq:fiveinc}
+ 3(f_0+f_4)\le f_1+f_3+6 .
+\end{equation}
+These identities also occur in Kitamura's five-dimensional analysis
+\cite[Section~3]{kitface} and apply to facets without a symmetry
+assumption. In dimension five the planar upper bound also gives
+$6(f_{24}-2f_3)-f_{024}\ge0$.
+
+\subsection{Projection onto the two endpoint counts}
+The following elimination specifies the arithmetic relaxation, so that
+its outer bound on possible endpoints is reproducible. All conditions
+are also imposed on the reversed face row.
+\begin{enumerate}
+\item Set $x=f_{02}$ and
+$x_0=\max(3p,5e,3p+6v-12-e)$. The three lower bounds come from polygon
+size, the minimum degree in vertex figures, and $G\ge0$.
+All polygon diagonals use distinct nonedges other than antipodal pairs.
+Thus $\sum_A k_A(k_A-3)/2\le\bb v2-v/2-e$. Minimize the sum for
+$\lceil x_0/2\rceil$ incidences among $p/2$ pairs of polygons by
+distributing them as evenly as possible, since the summand is convex.
+Reject if this minimum exceeds the capacity, or if the largest of the
+two consecutive integer sizes exceeds $\min(14,v/2)$ (four at $v=18$).
+\item For a five-dimensional vertex figure with $n$ vertices and $m$
+facets, Euler gives $f_1+f_3=(s(F)-3)/2\le119$. Thus \eqref{eq:fiveinc}
+gives $n+m\le41$. The degree of a vertex is at most
+$N=\min(35,v-2)$, since an antipodal pair is a nonedge. Bounding figure
+edges by $\bb n2$ and using $\bb n2-15=(n-6)(n+5)/2$ yields
+$2x_0\le30v+(N+5)(2e-6v)$. Summing \eqref{eq:fiveinc} over
+vertices gives $3(2e+I)\le125v$.
+\item A five-polytope with $n$ vertices has at most
+$U(n)=(n-3)(n-4)$ facets and at most $120U(n)$ flags.
+Indeed a pulling triangulation of its boundary with $a$ edges has
+$2a-6n+12$ top simplices by the simplicial Dehn--Sommerville relations,
+and $a\le\bb n2$. Lift old flags as in \eqref{eq:pull}.
+Use $U(n)$ through $n=9$ and $m\le41-n$ thereafter to get
+$m\le6+8(n-6)$. Also $\min(U(n),U(m))\le6+19(n-6)$ since
+$\min(n,m)\le20$ and $U(j)-6=(j-6)(j-1)$. Summation gives
+\[
+ 6\max(v,b)\le I\le6v+8(2e-6v),\qquad
+ 46096\le120[6v+19(2e-6v)].
+\]
+A four-face with at most $M_4$ vertices has at most $3M_4(M_4-3)$
+vertex--polygon incidences, since in its triangulated boundary
+$f_2=2(f_1-f_0)$, and every old incidence lifts to one on a triangle.
+Thus $5762\le3M_4(M_4-3)r$.
+\item Use $M_3=\min(18,v/2)$, $M_4=\min(27,v/2)$, replaced by five
+and six at $v=18$. In $D$ a polygon contributes $2(k_A-3)$, a
+three-face contributes at most $2(M_3-4)$, and a four-face at most
+$2(M_4-5)+4\bb{M_4-4}{2}$. Indeed triangulating each polygon of
+a four-face adds $f_{02}-3f_2$ distinct diagonals, so its $g_2$ is at
+most $\bb n2-4n+10=\bb{n-4}{2}$. Subtract the polygon contribution
+from \eqref{eq:defect}, drop $4H+(725-s)$ and use $x\ge x_0$ to get
+\begin{align*}
+ 2(M_3-4)q+\left[2(M_4-5)+4\bb{M_4-4}2\right]r
+ \ \ge\ &2I-8b+42(v-18)\\
+ &+16(e-6v+12)+14(x_0-3p).
+\end{align*}
+The positive sign on the final term is essential when using the lower
+bound for $x$.
+\end{enumerate}
+Use $I=6\max(v,b)$ in these monotone necessary tests. For each coarse
+pair loop over even $t\le362$, even $3v+2\le e\le
+\min(t-b-36,v(v-2)/2)$, and the corresponding even range for $r$ with
+$v,b$ exchanged. Set $p=t-v-r$, $q=t-b-e$. Require $p,q\ge36$
+and the four tests in both orders. This checks all even totals
+compatible with the initial degree and simplex bounds. Table~\ref{tab:end}
+lists the result. It does not count realizable combinatorial types.
+
+\begin{table}[ht]
+\centering\small
+\caption{Projection of the necessary conditions, with $v\le b$. Every
+even $b$ between $v$ and its listed maximum survives. Of 715 coarse
+pairs, 288 survive, including 259 with $v>18$.}\label{tab:end}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule $v$&18&20&22&24&26&28&30&32&34&36\\
+largest $b$&74&72&72&70&70&68&66&66&66&64\\\midrule
+$v$&38&40&42&44&46&48&50&52&54&\\
+largest $b$&64&62&62&60&58&58&58&56&56&\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Two formal cd-polynomials}
+We specify the flag-vector relaxation in full. The ab-index uses the
+flag $h$-numbers obtained from $f_S$ by subset Möbius inversion. The
+positions in $S\subseteq\{0,\ldots,5\}$ carry $b$. A cd-polynomial
+with $\C=a+b$, $\D=ab+ba$ enforces generalized Dehn--Sommerville.
+Let $B=B_1^2\times B_1^4$ be a square times a four-cross-polytope.
+Put
+\begin{align*}
+ \Phi_* &=\Phi(B)-2\C^2\D\C^2-16\D\C^2\D+42\D^3,\\
+ \Phi' &=\Phi_*+6\D^2\C^2+8\C\D^2\C-28\D^3 .
+\end{align*}
+The starting $f$-row is $(32,128,232,216,100,20)$ and $f_{05}=320$
+from the product face rule. For single-$\D$ coefficients $a_i$ starting
+in position $i$, $f_i=2+a_{i-1}+a_i$ with out-of-range terms zero.
+This gives $[\C^2\D\C^2]\Phi(B)=134$. From
+$320=4+2(a_0+a_4)+[\D\C^2\D]\Phi(B)$ the other subtracted
+coefficient is 220. All others remain nonnegative by cd-positivity.
+The second modification preserves singleton ranks and evaluation at
+$(2,2)$, since $6\cdot16+8\cdot16-28\cdot8=0$.
+
+In dimension six every four-face satisfies the planar inequality,
+hence $f_{024}\le6(f_{24}-f_{34})$. For $\Phi_*$ this would say
+$5762\le6(1628-668)=5760$, a failure by two.
+The modified polynomial has exactly the same face and full flag counts,
+$(32,128,230,214,100,20)$, $s=725$, $\F=46096$, $I=304$.
+Its other values are displayed in Table~\ref{tab:formal}.
+
+\begin{table}[ht]
+\centering\small
+\caption{Integer data of the formal polynomials. The cap is the right
+side of the four-face inequality, in the indicated order.}\label{tab:formal}
+\begin{tabular}{llrr}
+\toprule Polynomial and order & Toric $h$-vector & cap & $D$\\\midrule
+$\Phi_*$, primal &(1,26,89,158,89,26,1)&5760&2156\\
+$\Phi_*$, dual &(1,14,41,110,41,14,1)&6144&980\\
+$\Phi'$, primal &(1,26,95,130,95,26,1)&5808&2116\\
+$\Phi'$, dual &(1,14,41,76,41,14,1)&6192&844\\\bottomrule
+\end{tabular}
+\end{table}
+
+Here is the interval test. Cut the rank-seven interval at any nonempty
+subset of its six interior ranks. On each block choose the constant
+one, any rank count minus its Boolean lower bound, or one of the
+following functions in local dimension notation, with reverses allowed in every case.
+\begin{align*}
+ d=3:\quad &2f_1-3f_0,\\
+ d=4:\quad &6(f_2-f_3)-f_{02},\quad g_2,\\
+ d=5:\quad &f_1+f_3-3(f_0+f_4)+6,\quad
+     f_{024}-3f_{02}-3f_{24}+9f_2,\\
+ &2f_{13}-3f_{03},\quad 6(f_{24}-2f_3)-f_{024},\quad g_2 .
+\end{align*}
+Their nonnegativity was proved above or follows from the cited local
+toric theorem. Multiply the chosen factors on consecutive blocks and
+sum over all partial flags at the cuts. This gives a nonnegative linear
+form in the flag numbers. To obtain its coefficients, concatenate the local rank sets, shifting by
+the block starts, and insert all cut ranks. Expansion and
+deduplication gives 452 distinct coefficient lists. Exactly 24 have
+negative slack on $\Phi_*$. All 452 are nonnegative on $\Phi'$.
+The 63 capacities $2^{|S|-1}f_S\le\prod_{i\in S} f_i$ also hold. In an actual centrally symmetric polytope a fixed choice of unoriented
+face pairs gives at most two sign-consistent chains, since a proper
+face cannot contain a vertex and its antipode. Both formal rows have
+positive even nonempty flags, satisfy both symmetric toric bounds,
+and pass the aggregate diagonal, figure and defect tests. For $\Phi'$
+the excess differences $(G,H)$ on the two sides are $(60,30),(18,30)$.
+
+For reproducibility the starting flag counts can be computed by taking
+the largest selected face in the two factors and recursing on the
+remaining dimensions. For each cd-word the coefficient in $f_S$ is a product. A $\C$ at $i$ contributes $1+\mathbf1_{i\in S}$, and a $\D$ at $i$
+contributes $\mathbf1_{i\in S}+\mathbf1_{i+1\in S}$.
+This computes all 64 flag counts and, by the defining recursion, both
+toric rows. It gives an exact certificate of feasibility for the stated
+linear tests. Realization would require individual facets and vertex
+figures with mutually compatible common ridges. Neither a realization
+nor its impossibility follows from this certificate.
+
+\section{Concluding remarks}
+The gap between the general rank estimate and a fixed face base can be
+expressed without a volume product. If $E/d\to0$, an absolute bound
+$\log W\le C H(n,E)$ would force $\log W/d\to0$, contradicting the
+Kuperberg--Winter flag bound for a centrally symmetric polytope.
+Propositions~\ref{prop:segre} and \ref{prop:spheres} show separately
+why rank inequalities with diamonds, and Eulerianity with balanced
+shadows and cd-positivity, leave room for large multiplicities. For
+ordinary polytopes, pyramiding preserves $E,W$. Thus even a weak
+inequality $\log W\le\gamma n$ valid for $E/n\le\delta$ above a fixed
+rank would imply $\log W=O(n+E)$ everywhere, by pyramiding to rank
+$\max(n,n_0,\lceil E/\delta\rceil)$. A further route is to exploit
+how a simplex produced by radial perturbation can be carried by
+compatible faces on both sides of polarity.
+
+In dimension six a proof at the eighteen-vertex endpoint could start
+with a hyperplane through six pairs and three remaining pairs.
+Equation~\eqref{eq:collapse} asks how much of the base's excess above
+$3^{d-1}$ pays for the collapsed boundary. The dodecagonal base shows
+that $e_+\ge c$ would be too demanding. At larger endpoints
+\eqref{eq:defect} measures the lower-face contributions needed on both
+sides. The two-level enumeration of Bohn and coauthors
+\cite[Table~1 and Section~6]{bohn} covers the 45 centrally symmetric
+six-dimensional two-level types. Other previously established cases
+include simple and simplicial polytopes, split-graph Hansen polytopes,
+unconditional and proper locally anti-blocking polytopes, and central
+hyperplane sections or line projections of Hanner polytopes
+\cite{stanleycs,hansen,sanyalwinter,hansection}. Products and free sums
+of smaller centrally symmetric polytopes cannot be the first violation.
+A constraint on gluing five-facets along their common ridges would use
+geometric information absent from the 452 inequalities. Both the general
+fixed-base problem and the six-dimensional $729$-face bound remain open.
+
+\paragraph{Finite verification.}
+The accompanying standard-library Python programs evaluate the integer
+rank recurrence, the rational volume comparisons and the explicit small
+face lattices. They construct both formal flag tables, lift the local
+inequalities and enumerate the endpoint projection in both orientations.
+The summary records the exact outputs, including the rank-set values of
+both polynomials. The arguments for arbitrary polytopes, for every
+dimension and for the asymptotic constants are analytic. The external
+kernel verification cited for the dimension-five theorem concerns
+Kitamura's work.
+
+\subsection*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, formulated the problems, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}
+\bibitem{acampo} A.~A'Campo-Neuen, On toric $h$-vectors of centrally symmetric
+polytopes, \emph{Arch. Math. (Basel)} \textbf{87} (2006), 217--226.
+\href{https://arxiv.org/abs/math/0301303}{Preprint, arXiv:math/0301303}.
+\bibitem{ball} K.~Ball,
+\href{https://doi.org/10.1090/S0002-9939-1986-0840631-0}{Cube slicing in $\mathbb R^n$},
+\emph{Proc. Amer. Math. Soc.} \textbf{97} (1986), 465--473.
+\bibitem{bohn} A.~Bohn, Y.~Faenza, S.~Fiorini, V.~Fisikopoulos, M.~Macchia and
+K.~Pashkovich, Enumeration of 2-level polytopes,
+\emph{Math. Program. Comput.} \textbf{11} (2019), no.~1, 173--210.
+\href{https://arxiv.org/abs/1703.01943}{arXiv:1703.01943}.
+\bibitem{eppstein} J.~Erickson, Faces of intricate polytopes, recording
+D.~Eppstein's polygon-join construction.
+\href{https://jeffe.cs.illinois.edu/open/intricate.html}{Open Problems in Computational Geometry}.
+\bibitem{eulo} S.-P.~Eu, Y.-H.~Lo and Y.-L.~Tsai, Toric $g$-polynomials of hook
+shape lattice path matroid polytopes and product of simplices,
+\href{https://arxiv.org/abs/1508.04674}{arXiv:1508.04674} (2015).
+\bibitem{hansen} R.~Freij, M.~Henze, M.~W.~Schmitt and G.~M.~Ziegler,
+Face numbers of centrally symmetric polytopes produced from split graphs,
+\emph{Electron. J. Combin.} \textbf{20} (2013), no.~2, P32.
+\href{https://doi.org/10.37236/3315}{doi:10.37236/3315}.
+\bibitem{hanner} O.~Hanner, Intersections of translates of convex bodies,
+\emph{Math. Scand.} \textbf{4} (1956), 65--87.
+\bibitem{gessel} G.~Hetyei, The short toric polynomial, \emph{Trans. Amer. Math. Soc.}
+\textbf{365} (2013), 1441--1468.
+\href{https://arxiv.org/abs/1008.4433}{arXiv:1008.4433}.
+\bibitem{kalai} G.~Kalai, The number of faces of centrally-symmetric polytopes,
+\emph{Graphs Combin.} \textbf{5} (1989), 389--391.
+\href{https://doi.org/10.1007/BF01788696}{doi:10.1007/BF01788696}.
+\bibitem{linial} G.~Kalai, Open problem session of HUJI CombSem:
+Problem 5, the $3^d$ problem, 10 January 2021.
+\href{https://gilkalai.wordpress.com/2021/01/10/open-problem-session-of-huji-combsem-problem-5-gil-kalai-the-3\%E1\%B5\%88-problem/}{Author's problem discussion}.
+\bibitem{karuhl} K.~Karu, Hard Lefschetz theorem for nonrational polytopes,
+\emph{Invent. Math.} \textbf{157} (2004), 419--447.
+\href{https://doi.org/10.1007/s00222-004-0358-3}{doi:10.1007/s00222-004-0358-3}.
+\bibitem{karucd} K.~Karu, The cd-index of fans and lattices,
+\emph{Compos. Math.} \textbf{142} (2006), 701--718.
+\href{https://arxiv.org/abs/math/0410513}{arXiv:math/0410513}.
+\bibitem{katona} G.~O.~H.~Katona, A theorem of finite sets, in
+\emph{Theory of Graphs} (Tihany, 1966), Academic Press and Akadémiai Kiadó,
+1968, 187--207.
+\bibitem{kitface} K.~Kitamura, Kalai's $3^d$ conjecture in dimension five,
+mathematical draft, 11 October 2026, and accompanying verification.
+\href{https://github.com/KitaKen1/kalai-three-pow-five}{Manuscript and proof repository}.
+\bibitem{kitflag} K.~Kitamura, Kalai's full flag conjecture in Lean~4,
+symmetric Funk volume manuscript and proof repository, November 2026.
+\href{https://github.com/KitaKen1/funk-volume-kalai-flags}{Manuscript and proof repository}.
+\bibitem{kuperberg} G.~Kuperberg, From the Mahler conjecture to Gauss linking
+integrals, \emph{Geom. Funct. Anal.} \textbf{18} (2008), no.~3, 870--892.
+\href{https://arxiv.org/abs/math/0610904}{arXiv:math/0610904}.
+\bibitem{lisegre} Y.~Li and S.~Sundaram, Homology of Segre powers of Boolean
+and subspace lattices, \emph{Enumer. Comb. Appl.} \textbf{5} (2025), no.~3,
+S2R19. \href{https://arxiv.org/abs/2408.08421}{arXiv:2408.08421}.
+\bibitem{meyerreisner} M.~Meyer and S.~Reisner, On the volume product of
+polygons, \emph{Abh. Math. Semin. Univ. Hambg.} \textbf{81} (2011), 93--100.
+\href{https://doi.org/10.1007/s12188-011-0054-3}{doi:10.1007/s12188-011-0054-3}.
+\bibitem{mahler} OpenAI, The symmetric Mahler conjecture and its equality
+cases, 22 September 2026.
+\href{https://github.com/openai/math/blob/adc7f1241b42e322a6451854ab7e4b4c146bf78a/preprints/The-symmetric-Mahler-conjecture-and-its-equality-cases-September-22-2026/paper.pdf}{Manuscript}.
+\bibitem{paffenholz} A.~Paffenholz, Faces of Birkhoff polytopes,
+\emph{Electron. J. Combin.} \textbf{22} (2015), no.~1, P1.67.
+\href{https://arxiv.org/abs/1304.3948}{arXiv:1304.3948}.
+\bibitem{swz} R.~Sanyal, A.~Werner and G.~M.~Ziegler, On Kalai's conjectures
+concerning centrally symmetric polytopes, \emph{Discrete Comput. Geom.}
+\textbf{41} (2009), no.~2, 183--198.
+\href{https://doi.org/10.1007/s00454-008-9104-8}{doi:10.1007/s00454-008-9104-8}.
+\bibitem{sanyalwinter} R.~Sanyal and M.~Winter,
+\href{https://doi.org/10.1090/proc/16909}{Kalai's $3^d$ conjecture for unconditional and locally anti-blocking polytopes},
+\emph{Proc. Amer. Math. Soc.} \textbf{153} (2025), no.~1, 279--290.
+\bibitem{sanyalziegler} R.~Sanyal and G.~M.~Ziegler, Construction and analysis
+of projected deformed products, \emph{Discrete Comput. Geom.} \textbf{43}
+(2010), 412--435. \href{https://arxiv.org/abs/0710.2162}{arXiv:0710.2162}.
+\bibitem{order} R.~P.~Stanley, Two poset polytopes, \emph{Discrete Comput. Geom.}
+\textbf{1} (1986), 9--23.
+\href{https://doi.org/10.1007/BF02187680}{doi:10.1007/BF02187680}.
+\bibitem{stanleycs} R.~P.~Stanley, On the number of faces of centrally-symmetric
+simplicial polytopes, \emph{Graphs Combin.} \textbf{3} (1987), 55--66.
+\bibitem{arrangements} R.~P.~Stanley, An introduction to hyperplane
+arrangements, in \emph{Geometric Combinatorics}, IAS/Park City Math. Ser.
+\textbf{13}, American Mathematical Society, 2007, 389--496.
+\bibitem{winter} M.~Winter, A relation between Mahler volume and flag number
+for convex polytopes, \href{https://arxiv.org/abs/2610.09990}{arXiv:2610.09990}
+(October 2026), Theorem~1 and Corollary~2.
+\bibitem{hansection} P.~Wu and Q.~Peng, Central hyperplane sections of Hanner
+polytopes and Kalai's $3^d$ conjecture, \href{https://hexagonmath.org/pdf/2611.01416v1}{Hexagon 2611.01416v1}
+(November 2026), Theorem~1.1 and Corollary~1.2. Earlier deposits
+\href{https://doi.org/10.5281/zenodo.24646849}{doi:10.5281/zenodo.24646849}
+and \href{https://doi.org/10.5281/zenodo.24647765}{doi:10.5281/zenodo.24647765}.
+\end{thebibliography}
+\end{document}
